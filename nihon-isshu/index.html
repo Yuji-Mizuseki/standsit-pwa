@@ -189,6 +189,25 @@ details summary{font-size:17px;font-weight:700;color:var(--p2);padding:4px 0;min
 .hp ul{text-align:left;font-size:18px;line-height:1.6;margin:0 0 14px;padding-left:1.2em;min-height:150px}.hp li{margin-bottom:6px}.hp li b{color:var(--p2)}
 .hb{display:flex;gap:8px}.hb button{flex:1;padding:12px 6px}
 #hpX{margin-top:10px}
+/* トップ画面と設定 */
+.cvP{margin-bottom:10px}.cvP>img{height:clamp(90px,21vh,230px)}#stPop.first .cvL{max-height:26vh}#stPop.first .cvP>img{height:clamp(80px,16vh,200px)}
+#cvNow{font-size:18px;line-height:1.6;color:var(--t);background:rgba(255,255,255,.8);border-radius:16px;padding:8px 12px}#cvNow b{color:var(--p2)}#cvNow small{display:block;font-size:15px;color:var(--m)}
+#stSet{margin-top:12px;font-size:19px;min-height:54px}
+.fl{font-size:18px;font-weight:700;color:var(--p2);text-align:left;margin:8px 0 5px}
+#form #mulNote{text-align:left;font-size:15px;margin:6px 0 0;line-height:1.5}
+#stWarn{font-size:15px;line-height:1.5;text-align:left;color:#8a4b00;background:#fff4e0;border-radius:12px;padding:8px 12px;margin-top:8px}
+#setPop{position:fixed;inset:0;z-index:9;overflow:auto;background:var(--bg)}
+.sp{max-width:460px;margin:0 auto;padding:max(12px,env(safe-area-inset-top)) 14px calc(16px + env(safe-area-inset-bottom))}
+.sp h2{font-size:24px;color:var(--p2);text-align:center;margin:2px 0 10px}.sp .card h3{font-size:18px;color:var(--p2);margin:0 0 6px}
+.sp .card button.l{width:100%;margin-top:8px;font-size:17px;min-height:48px}
+button.dg{color:#b3261e!important;border-color:#e7b3af!important}
+#setOk{width:100%;font-size:21px;min-height:60px}#setNo{width:100%;margin-top:10px;font-size:17px;min-height:48px}
+#rsPop{position:fixed;inset:0;z-index:10;background:rgba(16,40,74,.6);display:flex;align-items:center;justify-content:center;padding:16px}
+.rs{background:#fff;border-radius:24px;max-width:380px;width:100%;padding:20px 18px;text-align:center}
+.rs h3{font-size:22px;margin:0 0 8px;color:var(--t)}.rs p{font-size:17px;line-height:1.6;margin:0 0 12px}.rs button{width:100%;margin-top:10px;font-size:19px;min-height:56px}
+#rsYes{background:#b3261e;box-shadow:0 3px 0 #7f1a14}
+.mr{display:flex;align-items:center;justify-content:space-between;gap:8px;font-size:18px}.mr b{color:var(--p2);font-size:22px}.mr button{font-size:16px!important;min-height:44px}
+@media(max-height:690px){.cv{padding-top:6px;padding-bottom:8px}.cvL{max-height:24vh}.cvS{font-size:16px;margin:0 0 6px}#stPop.first .cvP{display:none}.cvP>img{height:88px}#stOk{min-height:58px;font-size:21px;margin-top:8px}#stSet{margin-top:8px;min-height:48px}.cv .ver{margin:6px 0 0;font-size:13px}.fl{margin:5px 0 3px}}
 /* はじめての案内（押す場所を光らせる） */
 #tour{position:fixed;inset:0;z-index:8;overflow:hidden;touch-action:none}
 #tHole{position:absolute;border-radius:18px;box-shadow:0 0 0 4px #ffd24a,0 0 0 9999px rgba(10,30,60,.66)}
@@ -247,13 +266,7 @@ details summary{font-size:17px;font-weight:700;color:var(--p2);padding:4px 0;min
     <p class="note" style="margin:8px 0 0">歩いている間は、<b>画面をつけたまま</b>にしてください。電車や車の速さのときは数えません。</p>
   </div>
   <div class="card">
-    <h2><img class="ic" src="img/ic-rocket.png" alt=""> 旅の進み方をえらぶ</h2>
-    <div class="mul" id="mul">
-      <button data-m="1">1倍<small>1m → 1m</small></button>
-      <button data-m="10">10倍<small>1m → 10m</small></button>
-      <button data-m="100">100倍<small>1m → 100m</small></button>
-    </div>
-    <div id="mulNote"></div>
+    <div class="mr"><span><img class="ic" src="img/ic-rocket.png" alt=""> 旅の進み方 <b id="mulNow"></b></span><button class="l" id="mulChg">変える</button></div>
   </div>
   <div class="card">
     <details><summary>歩いた距離を自分で入れる（歩数計など）</summary>
@@ -299,12 +312,10 @@ details summary{font-size:17px;font-weight:700;color:var(--p2);padding:4px 0;min
   </div>
   <div class="card">
     <div class="row">
-      <button class="l" id="stChg">スタート地点を変える</button>
-      <button class="l" id="exp">控えを保存</button>
-      <button class="l" id="impBtn">控えから戻す</button>
-      <input type="file" id="imp" accept=".json" class="hide">
+      <button class="l" id="toSet">設定・リセット</button>
+      <button class="l" id="toTop">トップ画面へ</button>
     </div>
-    <p class="note">記録はこのスマホの中にだけ残ります。機種変更の前に「控えを保存」をしてください。距離は、道に沿った道のりです（海をわたる所は船の道のりも入ります）。</p>
+    <p class="note">記録はこのスマホの中にだけ残ります。機種変更の前に、設定の「控えを保存」をしてください。距離は、道に沿った道のりです（海をわたる所は船の道のりも入ります）。</p>
   </div>
 </section>
 </main>
@@ -333,13 +344,40 @@ details summary{font-size:17px;font-weight:700;color:var(--p2);padding:4px 0;min
     <img class="cvL" src="img/logo.jpg" alt="日本一周 名所めぐり">
     <p class="cvS">歩いた分だけ、日本を旅しましょう</p>
     <div class="cvP"><img id="stPh" alt=""><span id="stSt"></span></div>
-    <div class="cvQ">どこから出発しますか？</div>
-    <select id="stSel" aria-label="出発する場所"></select>
-    <button id="stOk">ここから出発！</button>
-    <button id="stNo" class="l hide">変えずにもどる</button>
+    <div id="cvNow"></div>
+    <div id="cvF"></div>
+    <button id="stOk"></button>
+    <button id="stSet" class="l">設定</button>
     <div class="ver"></div>
   </div>
 </div>
+<div id="setPop" class="hide"><div class="sp">
+  <h2>設定</h2>
+  <div class="card" id="setF"><div id="form">
+    <div class="fl">出発する場所</div>
+    <select id="stSel" aria-label="出発する場所"></select>
+    <div id="stWarn" class="hide"></div>
+    <div class="fl">旅の進み方</div>
+    <div class="mul" id="mul">
+      <button data-m="1">1倍<small>1m → 1m</small></button>
+      <button data-m="10">10倍<small>1m → 10m</small></button>
+      <button data-m="100">100倍<small>1m → 100m</small></button>
+    </div>
+    <div id="mulNote"></div>
+  </div></div>
+  <button id="setOk">決定</button>
+  <button id="setNo" class="l">変えずにもどる</button>
+  <div class="card" style="margin-top:16px">
+    <h3>記録</h3>
+    <button class="l" id="exp">控えを保存</button>
+    <button class="l" id="impBtn">控えから戻す</button>
+    <button class="l hide" id="undo">消した記録を元に戻す</button>
+    <button class="l dg" id="reset">記録をリセット</button>
+    <input type="file" id="imp" accept=".json" class="hide">
+  </div>
+</div></div>
+<div id="rsPop" class="hide"><div class="rs" role="alertdialog"><h3 id="rsT"></h3><p id="rsB"></p>
+  <button id="rsNo">やめる</button><button id="rsYes"></button></div></div>
 <div id="pop" class="hide">
   <div id="popIn">
     <img class="photo hide" id="popPh" alt="">
@@ -400,7 +438,7 @@ const S0=[
 ["三保の松原と富士山","静岡県",35.00,138.52,"🗻","松林のむこうに富士山。日本一の山が見えてきました。"],
 ["河口湖","山梨県",35.50,138.77,"🍇","富士山を湖にうつす絶景。山梨はぶどうの里。"],
 ["横浜みなとみらい","神奈川県",35.45,139.64,"🎡","港の夜景と大きな観覧車。中華街で食べ歩きも。"]];
-const VER="1.3.0",VDAY="2026年12月16日"; // 公開のたびに publish.py が上げる。手で直さない
+const VER="1.4.0",VDAY="2026年12月16日"; // 公開のたびに publish.py が上げる。手で直さない
 const STN=47; // スタンプの絵がある数（先頭から）。残りは絵文字で出す
 const stI=x=>{const i=S0.indexOf(x);return i>=0&&i<STN?'<img class="sti" src="img/st-'+i+'.png" alt="">':x[4]};
 const LAND=[
@@ -436,7 +474,7 @@ const RANK=[[0,"かけだし旅人"],[5000,"のんびり旅人"],[30000,"健脚�
 let runs=[];
 try{runs=JSON.parse(localStorage.getItem(KEY)||"[]")}catch(e){runs=[]}
 function save(){localStorage.setItem(KEY,JSON.stringify(runs))}
-let startIdx=parseInt(localStorage.getItem(SKEY));const needStart=isNaN(startIdx);build(needStart?0:startIdx);
+let startIdx=parseInt(localStorage.getItem(SKEY));build(isNaN(startIdx)?0:startIdx);
 // コラーゲン100を飲んだ日（1日1回 +50pt、7日つづくごとに +100pt）
 const CKEY=KEY+"-c100";let drinks=[];
 try{drinks=JSON.parse(localStorage.getItem(CKEY)||"[]")}catch(e){drinks=[]}
@@ -467,8 +505,9 @@ function showPlace(i){const s=S[i],p=pos(trip()),on=p.lap>0||i<=p.i;popTo=null;
 function drawMul(){document.querySelector("#nav [data-t=walk]").classList.toggle("live",wid!==null);document.querySelectorAll("#mul button").forEach(b=>{const on=+b.dataset.m===mul;
     b.classList.toggle("on",on);b.setAttribute("aria-pressed",on);b.disabled=wid!==null});
   const d=Math.ceil(LOOP/(3*mul)),y=Math.floor(d/365),mo=Math.round((d%365)/30.4);
+  $("mulNow").textContent=mul+"倍";$("mulChg").disabled=wid!==null;$("stSel").disabled=$("reset").disabled=$("impBtn").disabled=$("undo").disabled=wid!==null;
   $("mulNote").innerHTML=(wid!==null?"歩いている間は変えられません。「歩きおわり」のあとに変えられます。":
-    "毎日3km歩くと、日本一周は <b>約"+d.toLocaleString()+"日</b>"+(d>=365?"（約"+y+"年"+(mo?mo+"か月":"")+"）":"")+"です。<br>ポイントは、実際に歩いた距離で貯まります。")}
+    "毎日3km歩くと、日本一周は <b>約"+d.toLocaleString()+"日</b>"+(d>=365?"（約"+y+"年"+(mo?mo+"か月":"")+"）":""))}
 $("mul").onclick=e=>{const b=e.target.closest("button");if(!b||b.disabled)return;mul=+b.dataset.m;localStorage.setItem(MKEY,mul);render()};
 function render(){
   const total=trip(), p=pos(total), nx=S[(p.i+1)%N];
@@ -595,7 +634,7 @@ addEventListener("resize",sizeMap);if(window.ResizeObserver)new ResizeObserver(s
 const HELP=[
 ["ic-map","歩いた分だけ、日本を旅します",["歩いた距離を、スマホが<b>自動で測ります</b>","歩いた分だけ、地図の上の人が<b>道に沿って</b>進みます","47の名所を、ぐるっと一周しましょう"]],
 ["ic-shoe","「歩く」を押して、出発",["下の<b>「歩く」</b>を押し、<b>「歩きはじめる」</b>を押します","位置情報を聞かれたら<b>「許可」</b>を押します","<b>画面をつけたまま</b>歩いてください"]],
-["ic-walk","歩きおわったら、記録",["<b>「歩きおわり」</b>を押すと、旅が進みます","歩数計の数字を、自分で入れることもできます","早く進みたいときは<b>10倍・100倍</b>を選べます"]],
+["ic-walk","歩きおわったら、記録",["<b>「歩きおわり」</b>を押すと、旅が進みます","歩数計の数字を、自分で入れることもできます","早く進みたいときは、設定で<b>10倍・100倍</b>を選べます"]],
 ["ic-stamp","名所に着くと、スタンプ",["着いた名所の<b>スタンプ</b>がもらえます","下の<b>「スタンプ」</b>で、名所の写真と紹介が見られます","地図は、2本の指や<b>＋</b>で大きくできます"]],
 ["c100","飲んで、ポイント",["10m歩くと<b>1ポイント</b>たまります","コラーゲン100を飲んだら<b>「ポイント」</b>を開き、<b>「飲んだ！」</b>を押すと50ポイント","7日つづけると、さらに100ポイント"]]];
 let hi=0;
@@ -646,14 +685,43 @@ $("tour").onclick=e=>{if(!ts||!ts.tap||$("tBox").contains(e.target))return;const
 addEventListener("resize",()=>requestAnimationFrame(tourDraw));
 $("hpV").onclick=()=>{helpEnd();tour(0)};
 // スタート地点
-function askStart(){$("stSel").innerHTML=S0.map((x,i)=>'<option value="'+i+'">'+x[1]+"："+x[0]+'</option>').join("");
-  $("stSel").value=needStart&&isNaN(startIdx)?0:startIdx;$("stNo").classList.toggle("hide",isNaN(startIdx));stShow();$("stPop").classList.remove("hide");$("stPop").scrollTop=0;document.body.style.overflow="hidden"}
-function stShow(){const x=S0[+$("stSel").value];$("stPh").src="img/"+PHOTO[x[0]]+".jpg";$("stSt").innerHTML=stI(x)}
-function stHide(){$("stPop").classList.add("hide");document.body.style.overflow=""}
-$("stSel").onchange=stShow;$("stNo").onclick=stHide;
-$("stOk").onclick=()=>{startIdx=+$("stSel").value;localStorage.setItem(SKEY,startIdx);build(startIdx);sel=-1;
-  stHide();tab("trip");render();mapHere();if(!localStorage.getItem(TKEY))tour(0)};
-$("stChg").onclick=()=>{if(!runs.length||confirm("スタート地点を変えると、これまでの距離を新しいスタート地点から数え直します。よろしいですか？"))askStart()};
+$("stSel").innerHTML=S0.map((x,i)=>'<option value="'+i+'">'+x[1]+"："+x[0]+'</option>').join("");
+// トップ画面。はじめてのときは設定をここに出し、2回目からは「つづきから」
+function askStart(){const first=isNaN(startIdx);$("stPop").classList.toggle("first",first);
+  $("cvF").classList.toggle("hide",!first);$("cvNow").classList.toggle("hide",first);$("stSet").classList.toggle("hide",first);
+  if(first){$("cvF").appendChild($("form"));$("stSel").value=0;$("stOk").textContent="この設定で出発！"}
+  else{const km=trip(),p=pos(km),n=S[(p.i+1)%N];$("stOk").textContent=km>0?"つづきから":"旅をはじめる";
+    $("cvNow").innerHTML="次は <b>"+esc(n[0])+"</b> まで あと <b>"+p.rest.toFixed(1)+" km</b><small>"+esc(S[0][0])+"から出発 ・ 進み方 "+mul+"倍 ・ "+pts().toLocaleString()+"ポイント</small>"}
+  stShow();$("stPop").classList.remove("hide");$("stPop").scrollTop=0}
+function stShow(){const x=isNaN(startIdx)?S0[+$("stSel").value]:S[(pos(trip()).i+1)%N];$("stPh").src="img/"+PHOTO[x[0]]+".jpg";$("stSt").innerHTML=stI(x);
+  const ch=!isNaN(startIdx)&&+$("stSel").value!==startIdx&&trip()>0;$("stWarn").classList.toggle("hide",!ch);
+  if(ch)$("stWarn").textContent="「決定」を押すと、これまでの "+kmS(trip())+" km を、新しい出発地から数え直します。距離とポイントは減りません。"}
+function setStart(i){startIdx=i;localStorage.setItem(SKEY,i);build(i);sel=-1}
+$("stSel").onchange=stShow;
+$("stOk").onclick=()=>{if(isNaN(startIdx))setStart(+$("stSel").value);
+  $("stPop").classList.add("hide");tab("trip");render();mapHere();if(!localStorage.getItem(TKEY))tour(0)};
+// 設定
+let mul0=1;
+function openSet(){mul0=mul;$("setF").appendChild($("form"));$("stSel").value=isNaN(startIdx)?0:startIdx;stShow();drawMul();
+  $("undo").classList.toggle("hide",!localStorage.getItem(UKEY));$("setPop").classList.remove("hide");$("setPop").scrollTop=0}
+function closeSet(){$("setPop").classList.add("hide");render();mapHere();if(!$("stPop").classList.contains("hide"))askStart()}
+$("setOk").onclick=()=>{if(wid===null&&+$("stSel").value!==startIdx)setStart(+$("stSel").value);closeSet()};
+$("setNo").onclick=()=>{if(wid===null){mul=mul0;localStorage.setItem(MKEY,mul)}closeSet()};
+$("stSet").onclick=$("toSet").onclick=$("mulChg").onclick=openSet;$("toTop").onclick=()=>askStart();
+// 確かめる窓（消す・戻す）
+let rsDo=null;
+function ask(T,B,Y,f){$("rsT").textContent=T;$("rsB").innerHTML=B;$("rsYes").textContent=Y;rsDo=f;$("rsPop").classList.remove("hide")}
+$("rsNo").onclick=()=>$("rsPop").classList.add("hide");$("rsYes").onclick=()=>{$("rsPop").classList.add("hide");rsDo&&rsDo();rsDo=null};
+const UKEY=KEY+"-undo";
+function saveAll(){save();localStorage.setItem(CKEY,JSON.stringify(drinks))}
+$("reset").onclick=()=>{const p=pos(trip());ask("記録をリセットしますか？","歩いた距離 <b>"+sum().toFixed(1)+" km</b>、<b>"+pts().toLocaleString()+" ポイント</b>、スタンプ <b>"+(p.lap?N:p.i+1)+"個</b> を消して、最初からはじめます。<br>まちがえたときは、設定の「元に戻す」で戻せます。","リセットする",()=>{
+  if(runs.length||drinks.length)localStorage.setItem(UKEY,JSON.stringify({runs,drinks,st:startIdx,mul}));
+  runs=[];drinks=[];saveAll();startIdx=NaN;localStorage.removeItem(SKEY);mul=1;localStorage.setItem(MKEY,1);build(0);sel=-1;
+  $("setPop").classList.add("hide");tab("trip");render();askStart()})};
+$("undo").onclick=()=>{let u;try{u=JSON.parse(localStorage.getItem(UKEY))}catch(e){}if(!u)return;
+  ask("消した記録を戻しますか？","前の記録 <b>"+u.runs.length+"回分</b> を戻します。そのあとに歩いた分も残ります。","元に戻す",()=>{
+  const ids=new Set(runs.map(r=>r.id));runs=u.runs.filter(r=>!ids.has(r.id)).concat(runs);drinks=[...new Set(u.drinks.concat(drinks))];saveAll();
+  localStorage.removeItem(UKEY);if(Number.isInteger(u.st))setStart(u.st);if(MULS.includes(u.mul)){mul=u.mul;localStorage.setItem(MKEY,mul)}openSet();render()})};
 $("stamps").addEventListener("click",e=>{const b=e.target.closest(".st");if(!b)return;sel=+b.dataset.i;render();showPlace(sel)});
 $("hist").addEventListener("click",e=>{const id=e.target.dataset&&e.target.dataset.id;if(!id)return;
   const r=runs.find(x=>String(x.id)===id);if(r&&confirm(r.date+" の "+r.km.toFixed(2)+" km を削除しますか？")){runs=runs.filter(x=>x!==r);save();render()}});
@@ -701,10 +769,10 @@ $("exp").onclick=()=>{const a=document.createElement("a");a.href=URL.createObjec
 $("impBtn").onclick=()=>$("imp").click();
 $("imp").onchange=e=>{const f=e.target.files[0];if(!f)return;f.text().then(t=>{const j=JSON.parse(t),d=Array.isArray(j)?j:j.runs,c=Array.isArray(j)?[]:(j.drinks||[]);
   if(!Array.isArray(d)||d.some(r=>typeof r.km!=="number"||!r.date)||!Array.isArray(c))throw 0;
-  if(confirm(d.length+"回分の記録に置き換えますか？（いまの記録は消えます）")){runs=d;drinks=c.filter(x=>typeof x==="string");save();localStorage.setItem(CKEY,JSON.stringify(drinks));render()}}).catch(()=>alert("控えのファイルを読めませんでした"));e.target.value=""};
+  if(confirm(d.length+"回分の記録に置き換えますか？（いまの記録は消えます）")){runs=d;drinks=c.filter(x=>typeof x==="string");save();localStorage.setItem(CKEY,JSON.stringify(drinks));render();closeSet()}}).catch(()=>alert("控えのファイルを読めませんでした"));e.target.value=""};
 document.querySelectorAll(".ver").forEach(e=>e.textContent="バージョン "+VER+"（"+VDAY+" 更新）");
 render();sizeMap();
-if(needStart)askStart();else if(wid!==null)tab("walk");else if(!localStorage.getItem(TKEY))tour(0);
+if(wid!==null)tab("walk");else askStart();
 </script>
 </body>
 </html>
