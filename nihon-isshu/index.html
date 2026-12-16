@@ -1,0 +1,485 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex,nofollow">
+<meta name="theme-color" content="#004ea2">
+<link rel="icon" href="img/icon-192.png">
+<link rel="apple-touch-icon" href="img/icon-192.png">
+<link rel="manifest" href="manifest.json">
+<title>日本一周 名所めぐり</title>
+<style>
+:root{--p:#004ea2;--p2:#003a7d;--pl:#dfeaf6;--bg:#f2f8fd;--y:#ffd24a;--sea:#dff4fc;--land:#cdeec2;--t:#1b2e45;--m:#465d77;--line:#c8dcf0}
+*{box-sizing:border-box}
+body{margin:0;font-family:"Hiragino Maru Gothic ProN","Zen Maru Gothic","Kosugi Maru",system-ui,-apple-system,"Noto Sans JP",sans-serif;color:var(--t);background:var(--bg);-webkit-text-size-adjust:100%}
+header{background:linear-gradient(135deg,#3f97e0,var(--p) 65%);color:#fff;padding:16px 16px 22px;border-radius:0 0 26px 26px;position:relative;overflow:hidden}
+header:after{content:"🗾";position:absolute;right:10px;top:4px;font-size:64px;opacity:.28;transform:rotate(-8deg)}
+header h1{margin:0;font-size:21px;letter-spacing:.03em}
+header p{margin:3px 0 0;font-size:12px;opacity:.95}
+main{max-width:560px;margin:0 auto;padding:12px}
+.card{background:#fff;border:2px solid var(--line);border-radius:20px;padding:14px;margin-bottom:12px;box-shadow:0 3px 0 var(--line)}
+.card h2{margin:0 0 8px;font-size:14px;color:var(--p2);font-weight:700}
+.trip{display:flex;gap:12px;align-items:center}
+.emo{flex:none;width:84px;height:84px;border-radius:50%;background:radial-gradient(circle at 30% 30%,#fff,var(--pl));border:3px solid var(--y);display:flex;align-items:center;justify-content:center;font-size:46px;animation:bob 2.4s ease-in-out infinite}
+@keyframes bob{50%{transform:translateY(-5px)}}
+.dest small{display:block;font-size:12px;color:var(--m)}
+.dest b{font-size:20px;line-height:1.25;display:block}
+.dest span{font-size:14px;color:var(--p2);font-weight:700}
+.blurb{font-size:13px;color:var(--m);margin:10px 0 0;line-height:1.6}
+.bar{height:16px;background:var(--pl);border-radius:8px;overflow:hidden;margin:12px 0 4px}
+.bar i{display:block;height:100%;background:linear-gradient(90deg,#5fb0ef,var(--p));width:0;border-radius:8px;transition:width .6s}
+.stat{display:flex;justify-content:space-between;font-size:13px;color:var(--m)}
+.stat b{color:var(--t);font-size:16px}
+.row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+button{font:inherit;border:0;border-radius:999px;padding:12px 18px;background:var(--p);color:#fff;font-weight:700;box-shadow:0 3px 0 var(--p2)}
+button:active{transform:translateY(2px);box-shadow:0 1px 0 var(--p2)}
+button.o{background:#f7a13c;box-shadow:0 3px 0 #d9821b}
+button.l{background:#fff;color:var(--p2);border:2px solid var(--line);box-shadow:none;font-weight:600;padding:8px 14px;font-size:13px}
+button.x{background:none;color:#3f668f;padding:4px 8px;font-size:13px;font-weight:500;box-shadow:none;white-space:nowrap}
+input{font:inherit;padding:10px;border:2px solid var(--line);border-radius:12px;min-width:0;color:var(--t);background:#fff}
+input[type=number]{width:96px}
+#gpsNum{font-size:48px;font-weight:800;text-align:center;margin:4px 0;color:var(--p2)}
+.c100{background:linear-gradient(135deg,#fff,#e9f3fc)}
+.week{display:flex;gap:4px}
+.week i{font-style:normal;width:26px;height:26px;border-radius:50%;border:2px dashed var(--line);font-size:11px;color:var(--m);display:flex;align-items:center;justify-content:center}
+.week i.on{border:2px solid var(--p);background:var(--p);color:#fff;font-weight:700}
+#cDone b{color:var(--p2);font-size:14px}
+#gpsPt{text-align:center;font-size:20px;font-weight:800;color:#c98a00;min-height:26px}
+.pt small{font-size:11px;color:#b08a1a}
+#gpsInfo{text-align:center;font-size:13px;color:var(--m);min-height:18px}
+#startBtn,#stopBtn{width:100%;font-size:19px;padding:16px}
+svg{width:100%;height:auto;display:block;border-radius:14px}
+.stamps{display:grid;grid-template-columns:repeat(6,1fr);gap:6px}
+.st{aspect-ratio:1;border-radius:50%;border:2px dashed var(--line);display:flex;align-items:center;justify-content:center;font-size:22px;background:#fff;padding:0;box-shadow:none;filter:grayscale(1);opacity:.35}
+.st.on{border:2px solid var(--p);background:var(--pl);filter:none;opacity:1}
+.st.sel{outline:3px solid var(--y)}
+#stInfo{margin-top:10px;padding:10px 12px;border-radius:14px;background:var(--bg);font-size:13px;line-height:1.6;min-height:44px}
+#stInfo b{font-size:15px}
+table{width:100%;border-collapse:collapse;font-size:14px}
+td{padding:7px 4px;border-top:1px solid var(--line)}
+td.k{text-align:right;font-weight:700;white-space:nowrap}
+.tag{font-size:11px;color:var(--m)}
+.note{font-size:12px;color:var(--m);line-height:1.6}
+.hide{display:none!important}
+#pop{position:fixed;inset:0;background:rgba(16,40,74,.55);display:flex;align-items:center;justify-content:center;z-index:9;padding:20px;overflow:hidden}
+#popIn{background:#fff;border-radius:26px;padding:22px 20px;text-align:center;max-width:320px;width:100%;border:4px solid var(--y);animation:pop .45s cubic-bezier(.2,1.6,.4,1)}
+@keyframes pop{from{transform:scale(.5);opacity:0}}
+#popE{font-size:76px;line-height:1.1}
+#popT{font-size:21px;font-weight:800;color:var(--p2);margin:6px 0 2px}
+#popS{font-size:13px;color:var(--m);line-height:1.6;margin-bottom:14px}
+.pt{margin-top:10px;padding:8px 12px;border-radius:14px;background:#fff8dc;font-size:13px;color:#8a6a00}
+.pt b{font-size:17px;color:#c98a00}
+#rank{float:right;font-weight:700;color:var(--p2)}
+.evc{margin:10px 0 6px;padding:8px 10px;border-radius:14px;background:#fff8dc;color:var(--t);font-size:14px}
+.evc small{display:block;font-size:11px;color:#b08a1a}
+.ptl{font-size:12px}.ptl b{color:#c98a00;font-size:14px}
+.ov{position:fixed;inset:0;background:rgba(16,40,74,.55);display:flex;align-items:center;justify-content:center;z-index:9;padding:20px}
+.ovIn{background:#fff;border-radius:26px;padding:22px 20px;text-align:center;max-width:320px;width:100%;border:4px solid var(--y)}
+.ovT{font-size:19px;font-weight:800;color:var(--p2);margin-top:6px}
+select{font:inherit;width:100%;padding:12px;border:2px solid var(--line);border-radius:12px;background:#fff;color:var(--t)}
+.cf{position:absolute;top:-40px;font-size:22px;animation:fall linear forwards}
+@keyframes fall{to{transform:translateY(110vh) rotate(540deg)}}
+/* 60〜70代向け：大きな文字・大きなボタン */
+body{font-size:18px;line-height:1.6}
+header h1{font-size:25px}header p{font-size:15px}
+.card h2{font-size:18px}
+.dest small{font-size:15px}.dest b{font-size:24px}.dest span{font-size:18px}
+.blurb{font-size:16px}.stat{font-size:16px}.stat b{font-size:20px}
+.pt{font-size:16px}.pt b{font-size:22px}.pt small{font-size:14px}#rank{float:none;display:block;font-size:17px}
+button{font-size:19px;padding:15px 22px;min-height:54px}
+button.l{font-size:16px;padding:12px 16px;min-height:48px}
+button.x{font-size:16px;padding:10px;min-height:44px}
+input,select{font-size:19px;padding:13px;min-height:54px}
+input[type=number]{width:120px}
+#gpsNum{font-size:60px}#gpsPt{font-size:24px}#gpsInfo{font-size:16px}
+#startBtn,#stopBtn{font-size:24px;padding:20px;min-height:70px}
+.note{font-size:15px}.tag{font-size:13px}
+table{font-size:17px}td{padding:10px 4px}
+.stamps{grid-template-columns:repeat(5,1fr);gap:8px}.st{font-size:30px;min-height:0;padding:0}
+#stInfo{font-size:16px}#stInfo b{font-size:19px}
+.week i{width:34px;height:34px;font-size:15px}#cDone b{font-size:18px}
+#popT{font-size:25px}#popS{font-size:17px}.evc{font-size:17px}.evc small{font-size:14px}.ptl{font-size:16px}.ptl b{font-size:19px}
+.ovT{font-size:22px}
+header{padding:12px 12px 16px}header:after{display:none}
+header h1{margin:0;background:#fff;border-radius:20px;padding:6px;line-height:0;text-align:center}
+header h1 img{width:100%;max-width:420px;height:auto;border-radius:14px}
+header p{text-align:center;margin-top:8px}
+.photo{display:block;width:100%;aspect-ratio:16/9;object-fit:cover;border-radius:16px;border:3px solid #fff;box-shadow:0 0 0 2px var(--line);margin:0 0 10px}
+#popPh{margin-bottom:6px}
+.ic{width:1.9em;height:1.9em;vertical-align:-.55em;margin-right:.15em}
+.card.c100{background:#fff}
+.sti{width:1.5em;height:1.5em;vertical-align:-.4em}
+.st .sti{width:84%;height:84%;object-fit:contain;display:block;margin:auto}
+.pkg{display:block;width:78%;max-width:300px;margin:0 auto 10px}
+#popPh.pk{aspect-ratio:auto;border:0;box-shadow:none;width:80%;margin:0 auto 6px}
+#popE img{width:110px;height:110px}
+.mul{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.mul button{background:#fff;color:var(--p2);border:3px solid var(--line);box-shadow:none;border-radius:18px;padding:10px 4px;font-size:24px;line-height:1.3}
+.mul button small{display:block;font-size:14px;font-weight:600;color:var(--m)}
+.mul button.on{background:var(--p);border-color:var(--p2);color:#fff}
+.mul button.on small{color:#fff}
+.mul button:disabled{opacity:.45}
+.mul button.on:disabled{opacity:.8}
+#mulNote{margin-top:10px;font-size:16px;line-height:1.6}
+#mulNote b{color:var(--p2)}
+#nWalk{display:block;font-size:16px;color:var(--m);font-weight:600}
+</style>
+</head>
+<body>
+<header>
+  <h1><img src="img/logo.jpg" alt="日本一周 名所めぐり"></h1>
+  <p>好きな場所から出発。歩いた分だけ日本を旅しましょう</p>
+</header>
+<main>
+  <div class="card">
+    <h2><img class="ic" src="img/ic-walk.png" alt=""> いまの旅</h2>
+    <img class="photo hide" id="nPh" alt="">
+    <div class="trip">
+      <div class="emo" id="nEmo"></div>
+      <div class="dest">
+        <small>次の名所</small>
+        <b id="nName"></b>
+        <span id="nRest"></span><span id="nWalk"></span>
+      </div>
+    </div>
+    <p class="blurb" id="nBlurb"></p>
+    <div class="pt"><img class="ic" src="img/ic-bag.png" alt=""> 旅ポイント <b id="pt">0</b> ポイント <small>（10m歩くと1ポイント）</small><span id="rank"></span></div>
+    <div class="bar"><i id="barI"></i></div>
+    <div class="stat">
+      <span>旅した距離 <b id="total">0.0</b> km</span>
+      <span>1周 <span id="loop"></span> km の <b id="pct">0</b>%<span id="lap"></span></span>
+    </div>
+  </div>
+
+  <div class="card c100">
+    <h2>今日のコラーゲン100</h2>
+    <img class="pkg" src="img/c100.jpg" alt="ニッピコラーゲン100">
+    <div class="row" style="justify-content:space-between">
+      <div class="week" id="cWeek"></div>
+      <button id="cBtn">飲んだ！（+50ポイント）</button>
+      <div id="cDone" class="hide"><b>✨ 今日は記録ずみ</b> <button class="x" id="cUndo">取り消す</button></div>
+    </div>
+    <div class="note" id="cSk" style="margin-top:8px"></div>
+  </div>
+
+  <div class="card">
+    <h2><img class="ic" src="img/ic-rocket.png" alt=""> 旅の進み方をえらぶ</h2>
+    <div class="mul" id="mul">
+      <button data-m="1">1倍<small>1m → 1m</small></button>
+      <button data-m="10">10倍<small>1m → 10m</small></button>
+      <button data-m="100">100倍<small>1m → 100m</small></button>
+    </div>
+    <div id="mulNote"></div>
+  </div>
+
+  <div class="card">
+    <h2><img class="ic" src="img/ic-shoe.png" alt=""> 今日のおさんぽ（歩いた距離を自動で測る）</h2>
+    <div id="gpsNum">0.00 <small style="font-size:16px;color:var(--m)">km</small></div>
+    <div id="gpsPt"></div>
+    <div id="gpsInfo">「歩きはじめる」を押すと、位置情報を使ってよいか聞かれます。「許可」を押してください</div>
+    <div style="margin-top:10px">
+      <button id="startBtn">歩きはじめる</button>
+      <button id="stopBtn" class="o hide">歩きおわり（記録する）</button>
+    </div>
+    <p class="note">※ 画面を消したり他のアプリに切り替えると計測が止まることがあります。歩いている間は画面をつけたままに（自動で消えないようにしています）。時速20kmをこえる速さ（電車・車など）は自動で数えません。</p>
+  </div>
+
+  <div class="card">
+    <h2><img class="ic" src="img/ic-pencil.png" alt=""> 歩いた距離を自分で入れる（歩数計などの数字）</h2>
+    <div class="row">
+      <input type="date" id="mDate">
+      <input type="number" id="mKm" inputmode="decimal" step="0.01" min="0" placeholder="km">
+      <button id="mAdd">記録</button>
+    </div>
+  </div>
+
+  <div class="card">
+    <h2><img class="ic" src="img/ic-map.png" alt=""> 旅の地図</h2>
+    <svg id="map" viewBox="0 0 312 372"></svg>
+  </div>
+
+  <div class="card">
+    <h2><img class="ic" src="img/ic-stamp.png" alt=""> 名所スタンプ帳（<span id="stCnt">0</span>／47）</h2>
+    <div class="stamps" id="stamps"></div>
+    <div id="stInfo">スタンプを押すと名所の紹介が出ます</div>
+  </div>
+
+  <div class="card">
+    <h2><img class="ic" src="img/ic-note.png" alt=""> 記録（<span id="cnt">0</span>回）</h2>
+    <table id="hist"></table>
+    <div class="row" style="margin-top:10px">
+      <button class="l" id="exp">控えを保存</button>
+      <button class="l" id="impBtn">控えから戻す</button>
+      <button class="l" id="stChg">スタート地点を変える</button>
+      <input type="file" id="imp" accept=".json" class="hide">
+    </div>
+    <p class="note">記録はこのスマホのブラウザの中にだけ保存されます。機種変更の前に「控えを保存」をしてください。距離は名所どうしの直線距離です。</p>
+  </div>
+</main>
+
+<div id="stPop" class="ov hide">
+  <div class="ovIn">
+    <img src="img/ic-map.png" alt="" style="width:96px;height:96px">
+    <div class="ovT">どこから旅をはじめますか？</div>
+    <p class="note" style="margin:4px 0 12px">えらんだ名所から、走った距離のぶんだけ日本を一周します。</p>
+    <select id="stSel"></select>
+    <div style="margin-top:14px"><button id="stOk">ここから出発！</button></div>
+  </div>
+</div>
+<div id="pop" class="hide">
+  <div id="popIn">
+    <img class="photo hide" id="popPh" alt="">
+    <div id="popE"></div>
+    <div id="popT"></div>
+    <div id="popS"></div>
+    <button id="popOk">やったー！</button>
+  </div>
+</div>
+
+<script>
+// [名所, 都道府県, 緯度, 経度, 絵文字, ひとこと]
+const S0=[
+["日本橋","東京都",35.68,139.77,"🗼","日本の道路の起点。江戸の昔から旅のはじまりの場所。"],
+["成田山新勝寺","千葉県",35.79,140.32,"🛕","お不動さまで親しまれる大きなお寺。参道のうなぎも名物。"],
+["川越 蔵造りの町並み","埼玉県",35.92,139.48,"🍠","「小江戸」と呼ばれる蔵の町。時の鐘とさつまいもスイーツ。"],
+["偕楽園","茨城県",36.37,140.45,"🌸","日本三名園のひとつ。早春は梅の花でいっぱいに。"],
+["日光東照宮","栃木県",36.76,139.60,"🙈","「見ざる・言わざる・聞かざる」の三猿と陽明門。"],
+["草津温泉","群馬県",36.62,138.60,"♨️","湯畑から湯けむりが立ちのぼる、日本を代表する温泉地。"],
+["鶴ヶ城","福島県",37.49,139.93,"🐮","赤瓦の天守が美しい会津のお城。おみやげは赤べこ。"],
+["松島","宮城県",38.37,141.06,"🏝️","大小の島々が浮かぶ日本三景。遊覧船でひとめぐり。"],
+["蔵王の樹氷","山形県",38.14,140.44,"⛄","冬の木々が雪と氷におおわれた「スノーモンスター」。"],
+["中尊寺金色堂","岩手県",39.00,141.10,"✨","平泉の世界遺産。金色にかがやくお堂。"],
+["弘前城","青森県",40.61,140.46,"🍎","桜の名所として知られるお城。まわりはりんごの里。"],
+["札幌市時計台","北海道",43.06,141.35,"🕰️","北の大地のシンボル。ここが旅のいちばん北です。"],
+["男鹿のなまはげ","秋田県",39.89,139.85,"👹","大みそかに家々をまわる、男鹿半島の伝統行事。"],
+["萬代橋","新潟県",37.92,139.05,"🍙","信濃川にかかる石づくりのアーチ橋。お米どころ新潟。"],
+["善光寺","長野県",36.66,138.19,"🙏","「一生に一度は善光寺参り」。門前のおやきも楽しみ。"],
+["黒部ダム","富山県",36.57,137.66,"🏔️","立山連峰に抱かれた巨大なダム。観光放水は迫力満点。"],
+["兼六園","石川県",36.56,136.66,"🌳","金沢の日本三名園。冬の雪吊りが風物詩。"],
+["恐竜博物館","福井県",36.08,136.51,"🦖","恐竜の化石がたくさん見つかる勝山の人気スポット。"],
+["鳥取砂丘","鳥取県",35.54,134.23,"🐪","日本海をのぞむ広い砂の丘。らくだにも会えます。"],
+["出雲大社","島根県",35.40,132.69,"💞","縁結びの神さま。大きなしめ縄が目じるし。"],
+["関門海峡","山口県",33.96,130.94,"🐡","本州と九州のあいだの海峡。下関はふぐの本場。"],
+["太宰府天満宮","福岡県",33.52,130.53,"🎓","学問の神さま。参道の梅ヶ枝餅でひとやすみ。"],
+["吉野ヶ里遺跡","佐賀県",33.32,130.38,"🏺","弥生時代の大きな集落のあと。物見やぐらが立ちます。"],
+["大浦天主堂","長崎県",32.73,129.87,"⛪","異国情緒あふれる長崎の教会。坂の町を歩いて。"],
+["熊本城","熊本県",32.81,130.71,"🐻","「武者返し」の石垣で知られる名城。"],
+["桜島","鹿児島県",31.59,130.66,"🌋","いまも煙を上げる鹿児島のシンボル。"],
+["首里城","沖縄県",26.22,127.72,"🌺","琉球王国の歴史を伝える城。ここが旅のいちばん南です。"],
+["青島","宮崎県",31.80,131.47,"🌴","「鬼の洗濯板」に囲まれた南国の小さな島。"],
+["別府温泉","大分県",33.28,131.49,"🧖","湯けむりの町。「地獄めぐり」で温泉を見てまわります。"],
+["厳島神社","広島県",34.30,132.32,"⛩️","海に立つ朱色の大鳥居。宮島では鹿がお出迎え。"],
+["道後温泉","愛媛県",33.85,132.79,"🍊","日本最古といわれる温泉。みかんの国・愛媛。"],
+["桂浜","高知県",33.50,133.57,"🐟","太平洋をのぞむ月の名所。かつおのたたきが名物。"],
+["鳴門の渦潮","徳島県",34.24,134.64,"🌀","海峡にあらわれる大きな渦。橋の上から見おろせます。"],
+["金刀比羅宮","香川県",34.18,133.81,"🍜","「こんぴらさん」の長い石段。ごほうびは讃岐うどん。"],
+["岡山後楽園","岡山県",34.67,133.93,"🍑","日本三名園のひとつ。桃太郎のふるさと。"],
+["姫路城","兵庫県",34.84,134.69,"🕊️","白鷺城と呼ばれる白く美しい世界遺産のお城。"],
+["大阪城・道頓堀","大阪府",34.67,135.50,"🐙","食いだおれの町。たこ焼きを片手に散歩。"],
+["高野山","和歌山県",34.21,135.59,"🌲","山の上に広がる祈りの町。杉木立の参道を歩きます。"],
+["東大寺・奈良公園","奈良県",34.69,135.84,"🦌","大仏さまと、公園でくつろぐ鹿たち。"],
+["清水寺","京都府",34.99,135.79,"🍵","「清水の舞台」から京都の町をひとのぞみ。"],
+["琵琶湖","滋賀県",35.28,136.25,"🚣","日本でいちばん大きな湖。湖岸の風がきもちいい。"],
+["伊勢神宮","三重県",34.46,136.73,"🦞","「お伊勢さん」。おかげ横丁の食べ歩きも楽しみ。"],
+["長良川の鵜飼","岐阜県",35.43,136.78,"🐦","かがり火の下で鵜があゆをとる、夏の夜の伝統漁。"],
+["名古屋城","愛知県",35.19,136.90,"🏯","金のしゃちほこがかがやくお城。"],
+["三保の松原と富士山","静岡県",35.00,138.52,"🗻","松林のむこうに富士山。日本一の山が見えてきました。"],
+["河口湖","山梨県",35.50,138.77,"🍇","富士山を湖にうつす絶景。山梨はぶどうの里。"],
+["横浜みなとみらい","神奈川県",35.45,139.64,"🎡","港の夜景と大きな観覧車。中華街で食べ歩きも。"]];
+const STN=47; // スタンプの絵がある数（先頭から）。残りは絵文字で出す
+const stI=x=>{const i=S.indexOf(x);return i>=0&&i<STN?'<img class="sti" src="img/st-'+i+'.png" alt="">':x[4]};
+const LAND=[
+[[140.0,41.5],[140.3,41.4],[140.7,41.75],[141.2,41.8],[140.9,42.1],[140.4,42.5],[140.95,42.35],[141.6,42.6],[142.5,42.2],[143.25,41.93],[143.4,42.3],[143.9,42.8],[144.4,43.0],[145.1,43.0],[145.8,43.35],[145.3,43.5],[145.2,43.9],[145.35,44.3],[144.8,44.0],[144.3,44.0],[143.4,44.35],[142.6,45.0],[141.95,45.5],[141.65,45.4],[141.75,44.9],[141.65,43.95],[141.35,43.3],[141.0,43.2],[140.5,43.35],[140.5,43.0],[140.3,42.8],[139.85,42.6],[139.8,42.2],[140.1,41.9]],
+[[141.45,41.4],[141.4,40.9],[141.5,40.5],[141.95,39.95],[142.05,39.6],[141.9,39.0],[141.55,38.3],[141.0,38.3],[141.0,37.8],[141.05,37.0],[140.6,36.3],[140.87,35.73],[140.4,35.2],[139.9,34.9],[139.8,35.3],[140.0,35.6],[139.75,35.6],[139.65,35.2],[139.15,35.25],[139.1,34.9],[138.85,34.6],[138.75,35.05],[138.5,35.0],[138.2,34.6],[137.6,34.65],[137.05,34.6],[137.0,34.8],[136.85,35.05],[136.65,34.9],[136.55,34.6],[136.9,34.3],[136.3,34.1],[135.95,33.6],[135.75,33.45],[135.35,33.7],[135.1,34.0],[135.15,34.3],[135.4,34.65],[135.0,34.65],[134.4,34.75],[133.95,34.5],[133.4,34.4],[132.5,34.3],[132.2,33.95],[131.75,34.0],[131.2,33.95],[130.9,33.95],[130.9,34.3],[131.4,34.45],[132.05,34.9],[132.65,35.4],[133.1,35.6],[133.4,35.5],[134.2,35.55],[134.9,35.65],[135.2,35.75],[135.5,35.5],[135.95,35.7],[136.0,36.0],[136.1,36.25],[136.65,36.7],[136.7,37.15],[136.75,37.4],[137.3,37.55],[137.25,37.2],[137.0,37.1],[137.05,36.8],[137.4,36.8],[138.0,37.1],[138.6,37.4],[138.9,37.85],[139.4,38.2],[139.75,38.8],[140.0,39.5],[139.7,39.9],[140.0,40.1],[139.9,40.6],[140.25,41.15],[140.65,40.9],[140.9,40.95],[141.15,41.2],[140.9,41.5]],
+[[130.95,33.95],[131.1,33.6],[131.7,33.65],[131.9,33.25],[131.95,32.8],[131.7,32.4],[131.45,31.8],[131.35,31.35],[131.05,31.3],[130.7,31.05],[130.2,31.25],[130.2,31.75],[130.2,32.1],[130.5,32.5],[130.6,32.8],[130.2,32.65],[129.75,32.6],[129.7,33.0],[129.55,33.35],[129.9,33.5],[130.2,33.6],[130.45,33.75],[130.75,33.95]],
+[[132.0,33.35],[132.5,33.65],[132.75,33.95],[133.1,34.1],[133.6,34.0],[134.05,34.4],[134.6,34.25],[134.7,33.85],[134.35,33.6],[134.2,33.25],[133.75,33.5],[133.3,33.3],[133.0,32.75],[132.6,32.9],[132.4,33.2]],
+[[138.25,38.3],[138.55,38.1],[138.5,37.85],[138.25,37.8],[138.3,38.05]],
+[[134.85,34.6],[135.0,34.5],[134.75,34.2],[134.7,34.35]],
+[[128.25,26.85],[128.3,26.7],[127.95,26.4],[127.8,26.15],[127.65,26.1],[127.7,26.4],[127.9,26.7]]];
+// 写真がある名所（Gemini で作った絵）
+const PHOTO={"日本橋":"nihonbashi","成田山新勝寺":"naritasan","川越 蔵造りの町並み":"kawagoe","偕楽園":"kairakuen","日光東照宮":"nikko","草津温泉":"kusatsu","鶴ヶ城":"tsurugajo","松島":"matsushima","蔵王の樹氷":"zao","中尊寺金色堂":"chusonji","弘前城":"hirosaki","札幌市時計台":"sapporo","男鹿のなまはげ":"oga","萬代橋":"bandai","善光寺":"zenkoji","黒部ダム":"kurobe","兼六園":"kenrokuen","恐竜博物館":"dinosaur","鳥取砂丘":"tottori","出雲大社":"izumo","関門海峡":"kanmon","太宰府天満宮":"dazaifu","吉野ヶ里遺跡":"yoshinogari","大浦天主堂":"oura","熊本城":"kumamoto","桜島":"sakurajima","首里城":"shuri","青島":"aoshima","別府温泉":"beppu","厳島神社":"itsukushima","道後温泉":"dogo","桂浜":"katsurahama","鳴門の渦潮":"naruto","金刀比羅宮":"kotohira","岡山後楽園":"korakuen","姫路城":"himeji","大阪城・道頓堀":"osaka","高野山":"koyasan","東大寺・奈良公園":"nara","清水寺":"kiyomizu","琵琶湖":"biwako","伊勢神宮":"ise","長良川の鵜飼":"nagaragawa","名古屋城":"nagoya","三保の松原と富士山":"fuji","河口湖":"kawaguchiko","横浜みなとみらい":"yokohama"};
+function setPh(el,name){const f=PHOTO[name];el.classList.remove("pk");el.classList.toggle("hide",!f);if(f){el.src="img/"+f+".jpg";el.alt=name}}
+const KEY="nihon-isshu-run-v1", CUR="nihon-isshu-run-cur";
+const $=id=>document.getElementById(id);
+function hav(a1,o1,a2,o2){const r=Math.PI/180,dA=(a2-a1)*r,dO=(o2-o1)*r;
+  const h=Math.sin(dA/2)**2+Math.cos(a1*r)*Math.cos(a2*r)*Math.sin(dO/2)**2;return 12742*Math.asin(Math.sqrt(h));}
+const N=S0.length, SKEY=KEY+"-start";
+let S,SEG,CUM,D,LOOP;
+function build(st){S=S0.slice(st).concat(S0.slice(0,st));
+  SEG=S.map((p,i)=>{const q=S[(i+1)%N];return hav(p[2],p[3],q[2],q[3]);});
+  LOOP=SEG.reduce((a,b)=>a+b,0);CUM=[0];for(let i=0;i<N-1;i++)CUM.push(CUM[i]+SEG[i]);
+  D=S.map(s=>xy(s[2],s[3]))}
+const EV=[["🍡","茶店でひとやすみ。おだんごをごちそうになった",30],["🌈","大きな虹が出た！",50],["🐕","さんぽ中の犬と友だちになった",20],["🎐","すずしい風がふいてきた",20],["🍙","おにぎりをもらった",30],["📸","いい写真がとれた",20],["🌤️","今日は絶好のジョギングびより",10],["🎁","商店街の福引きが当たった！",80],["☔","とちゅうで雨やどり。でも楽しかった",10],["🐱","ねこに道をあんないしてもらった",30],["⭐","流れ星を見つけた！",100],["🚃","電車の運転士さんが手をふってくれた",20]];
+const RANK=[[0,"かけだし旅人"],[5000,"のんびり旅人"],[30000,"健脚の旅人"],[100000,"街道の達人"],[300000,"日本縦断の勇者"],[600000,"日本一周の名人"]];
+// 地図の座標。沖縄は九州の左下に寄せて描く
+function xy(lat,lon){if(lat<28){lat+=3.3;lon+=1.9}return[(lon-128.6)*0.82*21+6,(45.8-lat)*21+6]}
+let runs=[];
+try{runs=JSON.parse(localStorage.getItem(KEY)||"[]")}catch(e){runs=[]}
+function save(){localStorage.setItem(KEY,JSON.stringify(runs))}
+let startIdx=parseInt(localStorage.getItem(SKEY));const needStart=isNaN(startIdx);build(needStart?0:startIdx);
+// コラーゲン100を飲んだ日（1日1回 +50pt、7日つづくごとに +100pt）
+const CKEY=KEY+"-c100";let drinks=[];
+try{drinks=JSON.parse(localStorage.getItem(CKEY)||"[]")}catch(e){drinks=[]}
+function dstr(d){return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0")}
+function shift(ds,n){const a=ds.split("-").map(Number),d=new Date(a[0],a[1]-1,a[2]+n);return dstr(d)}
+function streak(){const set=new Set(drinks);let d=today();if(!set.has(d))d=shift(d,-1);let n=0;while(set.has(d)){n++;d=shift(d,-1)}return n}
+function drinkPts(){const a=[...new Set(drinks)].sort();let pt=a.length*50,run=0;
+  a.forEach((d,i)=>{run=(i&&shift(a[i-1],1)===d)?run+1:1;if(run%7===0)pt+=100});return pt}
+function pts(){return Math.round(sum()*100)+drinkPts()}   // 歩いたぶんは10mで1pt
+function sum(){return runs.reduce((a,r)=>a+r.km,0)}   // 実際に歩いた距離
+const MKEY=KEY+"-mul",MULS=[1,10,100];let mul=+localStorage.getItem(MKEY);if(!MULS.includes(mul))mul=1;
+function mOf(r){return MULS.includes(r.m)?r.m:1}
+function trip(){return runs.reduce((a,r)=>a+r.km*mOf(r),0)}   // 旅の距離（歩いた距離×そのときの倍率）
+function kmS(v){return v>=100?Math.round(v).toLocaleString():v.toFixed(v<10?2:1)}
+function today(){const d=new Date();return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0")}
+function fmtT(s){if(!s)return"";const m=Math.floor(s/60);return m+"分"+String(Math.round(s%60)).padStart(2,"0")+"秒"}
+function pos(km){let d=km%LOOP,i=0;while(i<N-1&&d>=SEG[i]){d-=SEG[i];i++}
+  const t=SEG[i]?d/SEG[i]:0,a=D[i],b=D[(i+1)%N];
+  return{i,lap:Math.floor(km/LOOP),rest:SEG[i]-d,x:a[0]+(b[0]-a[0])*t,y:a[1]+(b[1]-a[1])*t}}
+function reached(km){const p=pos(km);return p.lap*N+p.i}   // 通過した名所の通し番号
+function esc(s){return String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]))}
+let sel=-1,wid=null;
+function stampInfo(i,p){const s=S[i],on=p.lap>0||i<=p.i;
+  if(on)return (PHOTO[s[0]]?'<img class="photo" src="img/'+PHOTO[s[0]]+'.jpg" alt="">':"")+stI(s)+" <b>"+s[0]+"</b>（"+s[1]+"）<br>"+s[5];
+  const need=CUM[i]-(trip()%LOOP);
+  return "🔒 <b>"+s[0]+"</b>（"+s[1]+"）<br>あと "+need.toFixed(1)+" km で到着します";}
+function drawMul(){document.querySelectorAll("#mul button").forEach(b=>{const on=+b.dataset.m===mul;
+    b.classList.toggle("on",on);b.setAttribute("aria-pressed",on);b.disabled=wid!==null});
+  const d=Math.ceil(LOOP/(3*mul)),y=Math.floor(d/365),mo=Math.round((d%365)/30.4);
+  $("mulNote").innerHTML=(wid!==null?"歩いている間は変えられません。「歩きおわり」のあとに変えられます。":
+    "毎日3km歩くと、日本一周は <b>約"+d.toLocaleString()+"日</b>"+(d>=365?"（約"+y+"年"+(mo?mo+"か月":"")+"）":"")+"です。<br>ポイントは、実際に歩いた距離で貯まります。")}
+$("mul").onclick=e=>{const b=e.target.closest("button");if(!b||b.disabled)return;mul=+b.dataset.m;localStorage.setItem(MKEY,mul);render()};
+function render(){
+  const total=trip(), p=pos(total), nx=S[(p.i+1)%N];
+  $("total").textContent=total.toFixed(1);drawMul();
+  $("loop").textContent=Math.round(LOOP).toLocaleString();
+  const pc=(total%LOOP)/LOOP*100;
+  $("pct").textContent=pc.toFixed(1);$("barI").style.width=pc+"%";
+  $("lap").textContent=p.lap?("（"+(p.lap+1)+"周目）"):"";
+  const pt=pts();$("pt").textContent=pt.toLocaleString();$("rank").textContent=RANK.filter(r=>pt>=r[0]).pop()[1];
+  $("nEmo").innerHTML=stI(nx);setPh($("nPh"),nx[0]);
+  $("nName").textContent=nx[0];
+  $("nRest").textContent=nx[1]+"　あと "+p.rest.toFixed(1)+" km";
+  $("nWalk").textContent=mul>1?"（"+mul+"倍なら、歩くのは約 "+kmS(p.rest/mul)+" km）":"";
+  $("nBlurb").textContent="いまは "+S[p.i][1]+"「"+S[p.i][0]+"」を出発して、"+nx[1]+"へ向かっています。";
+  // コラーゲン100
+  const had=drinks.includes(today()),sk=streak();
+  $("cBtn").classList.toggle("hide",had);$("cDone").classList.toggle("hide",!had);
+  $("cSk").innerHTML=sk?('<img class="ic" src="img/ic-fire.png" alt="">'+sk+"日つづいています"+(sk%7?"（あと"+(7-sk%7)+"日で +100ポイント）":"")):"毎日つづけると、7日ごとに +100ポイント";
+  let w="";for(let k=6;k>=0;k--){const d=shift(today(),-k);w+='<i class="'+(drinks.includes(d)?"on":"")+'">'+(+d.slice(8))+'</i>'}
+  $("cWeek").innerHTML=w;
+  // 地図
+  const poly=a=>a.map(q=>xy(q[1],q[0]).map(v=>v.toFixed(1)).join(",")).join(" ");
+  let s='<rect width="312" height="372" fill="#dff4fc"/>';
+  s+='<rect x="8" y="322" width="44" height="44" rx="6" fill="none" stroke="#a9d8ec" stroke-dasharray="3 3"/><text x="12" y="332" font-size="7" fill="#7fb6cf">沖縄</text>';
+  LAND.forEach(a=>{s+='<polygon points="'+poly(a)+'" fill="#cdeec2" stroke="#9ed694" stroke-width="2.5" stroke-linejoin="round"/>'});
+  const all=D.concat([D[0]]).map(q=>q.join(",")).join(" ");
+  s+='<polyline fill="none" stroke="#fff" stroke-width="2.2" stroke-linejoin="round" opacity=".9" points="'+all+'"/>';
+  s+='<polyline fill="none" stroke="#86b0dc" stroke-width="1.2" stroke-dasharray="3 2.5" stroke-linejoin="round" points="'+all+'"/>';
+  if(total>0){const done=D.slice(0,p.i+1).concat([[p.x,p.y]]);
+    s+='<polyline fill="none" stroke="#004ea2" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round" points="'+done.map(q=>q.join(",")).join(" ")+'"/>'}
+  D.forEach((q,i)=>{const on=p.lap>0||i<=p.i;
+    s+='<circle cx="'+q[0]+'" cy="'+q[1]+'" r="'+(on?3:2.4)+'" fill="'+(on?"#ffd24a":"#fff")+'" stroke="'+(on?"#004ea2":"#7fa9d8")+'" stroke-width="1.2"/>'});
+  const nd=D[(p.i+1)%N];
+  {const i=S.indexOf(nx);s+=i<STN?'<image href="img/st-'+i+'.png" x="'+(nd[0]-8)+'" y="'+(nd[1]-20)+'" width="16" height="16"/>':'<text x="'+nd[0]+'" y="'+(nd[1]-7)+'" font-size="13" text-anchor="middle">'+nx[4]+'</text>'}
+  s+='<circle cx="'+p.x+'" cy="'+p.y+'" r="9" fill="#fff" stroke="#004ea2" stroke-width="2"/><text x="'+p.x+'" y="'+(p.y+4.5)+'" font-size="12"></text><image href="img/ic-walk.png" x="'+(p.x-8)+'" y="'+(p.y-8)+'" width="16" height="16"/>';
+  s+='<text x="304" y="364" font-size="8" fill="#7fb6cf" text-anchor="end">'+esc(S[p.i][1])+' → '+esc(nx[1])+'</text>';
+  $("map").innerHTML=s;
+  // スタンプ帳
+  $("stCnt").textContent=p.lap>0?N:p.i+1;
+  $("stamps").innerHTML=S.map((x,i)=>'<button class="st'+((p.lap>0||i<=p.i)?" on":"")+(i===sel?" sel":"")+'" data-i="'+i+'" aria-label="'+esc(x[0])+'">'+stI(x)+'</button>').join("");
+  if(sel>=0)$("stInfo").innerHTML=stampInfo(sel,p);
+  // 記録
+  $("cnt").textContent=runs.length;
+  const list=runs.slice().sort((x,y)=>y.date<x.date?-1:y.date>x.date?1:y.id-x.id);
+  $("hist").innerHTML=list.map(r=>'<tr><td>'+(r.ev||"")+" "+esc(r.date)+' <span class="tag">'+(r.src==="gps"?"GPS "+fmtT(r.sec):"手入力")+'</span></td><td class="k">'+r.km.toFixed(2)+' km'+(mOf(r)>1?'<br><span class="tag">'+mOf(r)+'倍 → '+kmS(r.km*mOf(r))+' km</span>':'')+'</td><td style="width:1%"><button class="x" data-id="'+r.id+'">削除</button></td></tr>').join("")||'<tr><td class="note">まだ記録がありません。最初の1歩を！</td></tr>';
+}
+function result(b,a,km,ev){
+  const n=a-b,s=S[a%N],lapDone=Math.floor(a/N)>Math.floor(b/N);let E,T,H;
+  if(lapDone){E="🎉";T="日本一周 達成！";H="47都道府県をぐるっと走りきりました。<br>おめでとうございます！<br>"}
+  else if(n>0){E=stI(s);T=s[0]+" に到着！";H=esc(s[1])+(n>1?"（今回 "+n+" か所を通過）":"")+"<br>"+esc(s[5])+"<br>"}
+  else{E="🏃";T=kmS(km*mul)+" km 進みました";H=""}
+  if(mul>1)H+="歩いた "+km.toFixed(2)+" km × "+mul+"倍"+(n>0?" ＝ <b>"+kmS(km*mul)+" km</b>":"")+"<br>";
+  H+='<div class="evc"><small>今日のできごと</small>'+ev[0]+" "+esc(ev[1])+'</div>';
+  H+='<div class="ptl">歩いたぶん <b>+'+Math.round(km*100).toLocaleString()+'</b> ポイント<br>（合計 '+pts().toLocaleString()+' ポイント）</div>';
+  setPh($("popPh"),n>0&&!lapDone?s[0]:"");$("popE").classList.toggle("hide",n>0&&!lapDone&&!!PHOTO[s[0]]);
+  $("popE").innerHTML=E==="🏃"?'<img src="img/ic-walk.png" alt="">':E;$("popT").textContent=T;$("popS").innerHTML=H;$("popOk").textContent=n>0?"やったー！":"つぎも行くぞ";
+  const pop=$("pop");pop.querySelectorAll(".cf").forEach(e=>e.remove());
+  if(n>0){const em=["🌸","✨","🎉","💮","⭐",s[4]];
+  for(let k=0;k<22;k++){const e=document.createElement("span");e.className="cf";e.textContent=em[k%em.length];
+    e.style.left=(Math.random()*100)+"%";e.style.animationDuration=(2+Math.random()*2.5)+"s";e.style.animationDelay=(Math.random()*.8)+"s";pop.appendChild(e)}}
+  pop.classList.remove("hide")}
+$("popOk").onclick=()=>$("pop").classList.add("hide");
+function add(date,km,src,sec){const b=reached(trip()),ev=EV[Math.floor(Math.random()*EV.length)];
+  km=Math.round(km*100)/100;
+  runs.push({id:Date.now(),date,km,src,sec:sec||0,ev:ev[0],m:mul});save();
+  const a=reached(trip());if(a>b)sel=a%N;render();result(b,a,km,ev)}
+$("cBtn").onclick=()=>{if(drinks.includes(today()))return;drinks.push(today());localStorage.setItem(CKEY,JSON.stringify(drinks));render();
+  const sk=streak(),wk=sk%7===0;
+  {const ph=$("popPh");ph.src="img/c100.jpg";ph.alt="";ph.classList.remove("hide");ph.classList.add("pk");$("popE").classList.add("hide")}$("popT").textContent="+"+(wk?150:50)+" ポイント ゲット！";
+  $("popS").innerHTML="今日のコラーゲン100、記録しました。<br>"+(wk?"🎊 7日連続ボーナス +100ポイント！<br>":"")+'<img class="ic" src="img/ic-fire.png" alt="">'+sk+"日つづいています"+'<div class="ptl">合計 '+pts().toLocaleString()+' ポイント</div>';
+  $("popOk").textContent="つづけるぞ";const pop=$("pop");pop.querySelectorAll(".cf").forEach(e=>e.remove());
+  if(wk){for(let k=0;k<22;k++){const e=document.createElement("span");e.className="cf";e.textContent=["✨","💙","⭐","🎊"][k%4];
+    e.style.left=(Math.random()*100)+"%";e.style.animationDuration=(2+Math.random()*2.5)+"s";e.style.animationDelay=(Math.random()*.8)+"s";pop.appendChild(e)}}
+  pop.classList.remove("hide")};
+$("cUndo").onclick=()=>{drinks=drinks.filter(d=>d!==today());localStorage.setItem(CKEY,JSON.stringify(drinks));render()};
+// スタート地点
+function askStart(){$("stSel").innerHTML=S0.map((x,i)=>'<option value="'+i+'">'+x[1]+"："+x[0]+'</option>').join("");
+  $("stSel").value=needStart&&isNaN(startIdx)?0:startIdx;$("stPop").classList.remove("hide")}
+$("stOk").onclick=()=>{startIdx=+$("stSel").value;localStorage.setItem(SKEY,startIdx);build(startIdx);sel=-1;
+  $("stInfo").textContent="スタンプを押すと名所の紹介が出ます";$("stPop").classList.add("hide");render()};
+$("stChg").onclick=()=>{if(!runs.length||confirm("スタート地点を変えると、これまでの距離を新しいスタート地点から数え直します。よろしいですか？"))askStart()};
+$("stamps").addEventListener("click",e=>{const b=e.target.closest(".st");if(!b)return;sel=+b.dataset.i;render()});
+$("hist").addEventListener("click",e=>{const id=e.target.dataset&&e.target.dataset.id;if(!id)return;
+  const r=runs.find(x=>String(x.id)===id);if(r&&confirm(r.date+" の "+r.km.toFixed(2)+" km を削除しますか？")){runs=runs.filter(x=>x!==r);save();render()}});
+$("mDate").value=today();
+$("mAdd").onclick=()=>{const km=parseFloat($("mKm").value);if(!(km>0)||km>200){alert("距離（km）を入れてください");return}
+  add($("mDate").value||today(),km,"manual");$("mKm").value=""};
+// GPS
+let last=null,dist=0,t0=0,timer=null,wl=null,veh=0,fast=0,fixAt=0,denied=false;
+// 位置1回分の判定。電波の揺れは数えず、時速20kmをこえる動きが続いたら乗り物とみなす
+function gpsStep(s,p){if(p.acc>35)return null;if(!s.last)return{last:p,veh:s.veh,fast:0,add:0};
+  const d=hav(s.last.a,s.last.o,p.a,p.o)*1000,dt=(p.t-s.last.t)/1000,keep={last:s.last,veh:s.veh,fast:s.fast,add:0};
+  if(d<Math.min(20,Math.max(8,p.acc*.6)))return keep;                 // 揺れの範囲
+  if(p.v!=null&&p.v>=0&&p.v<.3&&d<25)return keep;                     // 立ち止まっている
+  if(dt>0&&d/dt>5.5){const f=s.fast+1;return{last:p,veh:f>=2?p.t+20000:s.veh,fast:f,add:0}}
+  return{last:p,veh:s.veh,fast:0,add:p.t>=s.veh?d:0}}
+function showGps(){$("gpsNum").firstChild.nodeValue=(dist/1000).toFixed(2)+" ";
+  $("gpsPt").textContent=wid!==null?"+"+Math.round(dist/10).toLocaleString()+" ポイント"+(mul>1?"　旅は "+kmS(dist/1000*mul)+" km":""):""}
+async function lock(){try{if("wakeLock"in navigator)wl=await navigator.wakeLock.request("screen")}catch(e){}}
+document.addEventListener("visibilitychange",()=>{if(wid!==null&&document.visibilityState==="visible"){lock();watch()}});
+function begin(d0,start){dist=d0;t0=start;last=null;veh=0;fast=0;fixAt=0;denied=false;showGps();
+  $("startBtn").classList.add("hide");$("stopBtn").classList.remove("hide");$("gpsInfo").textContent="位置を探しています…";lock();
+  timer=setInterval(()=>{if(denied)return;const s=(Date.now()-t0)/1000,km=dist/1000;
+    if(Date.now()-fixAt>15000){$("gpsInfo").textContent="📡 位置を探しています…空の見える場所だと早く見つかります（"+fmtT(s)+"）";return}
+    $("gpsInfo").textContent=Date.now()<veh?"🚃 乗り物の速さなので、いまは数えていません":fmtT(s)+(km>0.05?"　ペース "+fmtT(s/km)+"/km":"")},1000);
+  watch();drawMul()}
+function watch(){if(wid!==null)navigator.geolocation.clearWatch(wid);
+  wid=navigator.geolocation.watchPosition(p=>{const c=p.coords;
+    const r=gpsStep({last,veh,fast},{a:c.latitude,o:c.longitude,t:p.timestamp,acc:c.accuracy,v:c.speed});
+    if(!r)return;fixAt=Date.now();last=r.last;veh=r.veh;fast=r.fast;if(!r.add)return;
+    dist+=r.add;showGps();localStorage.setItem(CUR,JSON.stringify({dist,t0}))},
+   e=>{if(e.code===1){denied=true;$("gpsInfo").textContent="位置情報が許可されていません（ブラウザの設定で許可してください）"}},
+   {enableHighAccuracy:true,maximumAge:0,timeout:20000})}
+$("startBtn").onclick=()=>{if(!("geolocation"in navigator)){alert("このブラウザでは位置情報が使えません。手入力をお使いください。");return}begin(0,Date.now())};
+$("stopBtn").onclick=()=>{navigator.geolocation.clearWatch(wid);wid=null;clearInterval(timer);if(wl){wl.release().catch(()=>{});wl=null}
+  localStorage.removeItem(CUR);const km=dist/1000,sec=(Date.now()-t0)/1000;
+  $("stopBtn").classList.add("hide");$("startBtn").classList.remove("hide");
+  $("gpsPt").textContent="";drawMul();if(km>=0.01){$("gpsInfo").textContent=km.toFixed(2)+" km を記録しました。おつかれさまでした！";add(today(),km,"gps",sec)}
+  else $("gpsInfo").textContent="距離が0のため記録しませんでした";dist=0;showGps()};
+// 途中で画面が読み直されたとき、続きから
+try{const c=JSON.parse(localStorage.getItem(CUR)||"null");
+  if(c&&Date.now()-c.t0<6*3600e3&&"geolocation"in navigator)begin(c.dist,c.t0);else localStorage.removeItem(CUR)}catch(e){}
+// 控え
+$("exp").onclick=()=>{const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([JSON.stringify({runs,drinks},null,1)],{type:"application/json"}));
+  a.download="日本一周ラン_"+today()+".json";a.click()};
+$("impBtn").onclick=()=>$("imp").click();
+$("imp").onchange=e=>{const f=e.target.files[0];if(!f)return;f.text().then(t=>{const j=JSON.parse(t),d=Array.isArray(j)?j:j.runs,c=Array.isArray(j)?[]:(j.drinks||[]);
+  if(!Array.isArray(d)||d.some(r=>typeof r.km!=="number"||!r.date)||!Array.isArray(c))throw 0;
+  if(confirm(d.length+"回分の記録に置き換えますか？（いまの記録は消えます）")){runs=d;drinks=c.filter(x=>typeof x==="string");save();localStorage.setItem(CKEY,JSON.stringify(drinks));render()}}).catch(()=>alert("控えのファイルを読めませんでした"));e.target.value=""};
+render();
+if(needStart)askStart();
+</script>
+</body>
+</html>
