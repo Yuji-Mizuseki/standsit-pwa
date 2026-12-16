@@ -8,6 +8,7 @@
 <link rel="icon" href="img/icon-192.png">
 <link rel="apple-touch-icon" href="img/icon-192.png">
 <link rel="manifest" href="manifest.json">
+<script src="route.js?v=2"></script>
 <title>日本一周 名所めぐり</title>
 <style>
 :root{--p:#004ea2;--p2:#003a7d;--pl:#dfeaf6;--bg:#f2f8fd;--y:#ffd24a;--sea:#dff4fc;--land:#cdeec2;--t:#1b2e45;--m:#465d77;--line:#c8dcf0}
@@ -138,46 +139,99 @@ header .ver{color:#fff;font-size:13px;margin:4px 0 0}
 #mulNote{margin-top:10px;font-size:16px;line-height:1.6}
 #mulNote b{color:var(--p2)}
 #nWalk{display:block;font-size:16px;color:var(--m);font-weight:600}
+
+/* 1画面ずつの切り替え */
+html,body{height:100%}
+body{display:flex;flex-direction:column;height:100dvh;overflow:hidden}
+header{flex:none;display:flex;align-items:center;gap:10px;padding:calc(6px + env(safe-area-inset-top)) 10px 6px;border-radius:0;overflow:visible}
+header h1{flex:none;padding:2px;border-radius:12px}
+header h1 img{height:50px;width:auto;border-radius:10px}
+.hdT{flex:1;min-width:0;font-size:18px;font-weight:800;line-height:1.25}
+header .ver{text-align:left;white-space:nowrap;letter-spacing:-.03em;font-size:clamp(10px,2.9vw,12px);margin:1px 0 0;font-weight:500}
+#helpBtn{flex:none;background:#fff;color:var(--p2);box-shadow:none;font-size:16px;padding:8px 14px;min-height:44px}
+main{flex:1;min-height:0;width:100%;max-width:640px;overflow:auto;padding:10px;-webkit-overflow-scrolling:touch}
+main .card:last-child{margin-bottom:2px}
+.tab{display:none}.tab.on{display:block}
+#t-trip.on{display:flex;flex-direction:column;height:100%;gap:8px}
+nav{flex:none;display:flex;background:#fff;border-top:2px solid var(--line);padding:4px 4px calc(4px + env(safe-area-inset-bottom))}
+nav button{flex:1;min-width:0;background:none;box-shadow:none;border-radius:14px;color:var(--m);font-size:14px;font-weight:700;padding:5px 0;min-height:60px;line-height:1.3;position:relative}
+nav button:active{transform:none;box-shadow:none}
+nav button img{display:block;width:32px;height:32px;margin:0 auto 1px;opacity:.6}
+nav button.on{background:var(--pl);color:var(--p2)}nav button.on img{opacity:1}
+nav button.live:after{content:"計測中";position:absolute;top:0;right:2px;background:#f7821b;color:#fff;font-size:11px;border-radius:8px;padding:1px 5px}
+.nx{flex:none;position:relative;height:clamp(104px,19vh,170px);border-radius:18px;overflow:hidden;border:2px solid var(--line);background:var(--p2)}
+.nx .photo{position:absolute;inset:0;width:100%;height:100%;aspect-ratio:auto;border:0;box-shadow:none;border-radius:0;margin:0}
+.nx .nt{position:absolute;inset:auto 0 0 0;padding:26px 12px 8px;color:#fff;background:linear-gradient(transparent,rgba(0,30,70,.86))}
+.nt small{font-size:14px}.nt b{display:block;font-size:22px;line-height:1.25}.nt span{font-size:17px;font-weight:700}
+.nt #nWalk{display:block;color:#fff;font-size:14px;font-weight:600}
+.nx .emo{position:absolute;right:8px;top:8px;width:58px;height:58px;font-size:32px;animation:none}
+#mapBox{flex:1;min-height:180px;position:relative;border:2px solid var(--line);border-radius:18px;overflow:hidden;background:#dff4fc}
+#map{position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:none;cursor:grab}
+.mb{position:absolute;right:8px;display:flex;flex-direction:column;gap:8px}
+.mb button{background:#fff;color:var(--p2);border:2px solid var(--line);box-shadow:0 2px 4px rgba(0,40,90,.2);padding:0;width:50px;height:50px;min-height:0;font-size:28px;line-height:1;border-radius:14px}
+.mt{position:absolute;left:8px;top:8px;display:flex;gap:8px}
+.mt button{background:#fff;color:var(--p2);border:2px solid var(--line);box-shadow:0 2px 4px rgba(0,40,90,.2);font-size:15px;padding:6px 12px;min-height:44px}
+#mapC{position:absolute;left:4px;bottom:2px;font-size:10px;color:#456;background:rgba(255,255,255,.75);padding:0 4px;border-radius:4px}#mapC a{color:inherit}
+.pg{flex:none;background:#fff;border:2px solid var(--line);border-radius:16px;padding:8px 12px}
+.pg .bar{margin:0 0 4px;height:13px}.pg .stat{font-size:14px}.pg .stat b{font-size:17px}
+.stamps{grid-template-columns:repeat(6,1fr);gap:7px}
+#t-walk .card{padding:12px}#t-walk .card h2{font-size:17px}
+#gpsNum{font-size:54px;margin:0}.mul button{padding:7px 4px;font-size:21px}#mulNote{font-size:15px;margin-top:8px}
+details summary{font-size:17px;font-weight:700;color:var(--p2);padding:4px 0;min-height:36px}
+.pkg{width:62%}
+.ptB{text-align:center}.ptB b{font-size:40px;color:#c98a00;line-height:1.2}.ptB #rank{display:inline-block;background:#fff8dc;border-radius:999px;padding:4px 16px;color:#8a6a00;font-weight:700;font-size:17px}
+/* 使い方 */
+#help{position:fixed;inset:0;z-index:10;background:rgba(16,40,74,.6);display:flex;align-items:center;justify-content:center;padding:14px}
+.hp{background:#fff;border-radius:26px;border:4px solid var(--y);max-width:420px;width:100%;max-height:100%;overflow:auto;padding:16px 18px;text-align:center}
+.hp small{font-size:15px;color:var(--m);font-weight:700}
+.hp .hi{height:120px;display:flex;align-items:center;justify-content:center;margin:6px 0}.hp .hi img{height:116px;width:auto}
+.hp h3{font-size:24px;color:var(--p2);margin:4px 0 8px;line-height:1.35}
+.hp ul{text-align:left;font-size:18px;line-height:1.6;margin:0 0 14px;padding-left:1.2em;min-height:150px}.hp li{margin-bottom:6px}.hp li b{color:var(--p2)}
+.hb{display:flex;gap:8px}.hb button{flex:1;padding:12px 6px}
+#hpX{margin-top:10px}
 </style>
 </head>
 <body>
 <header>
   <h1><img src="img/logo.jpg" alt="日本一周 名所めぐり"></h1>
-  <p>好きな場所から出発。<br>歩いた分だけ日本を旅しましょう</p>
-  <div class="ver"></div>
+  <div class="hdT">日本一周 名所めぐり<div class="ver"></div></div>
+  <button id="helpBtn">使い方</button>
 </header>
-<main>
-  <div class="card">
-    <h2><img class="ic" src="img/ic-walk.png" alt=""> いまの旅</h2>
+<main id="main">
+
+<section class="tab on" id="t-trip">
+  <div class="nx">
     <img class="photo hide" id="nPh" alt="">
-    <div class="trip">
-      <div class="emo" id="nEmo"></div>
-      <div class="dest">
-        <small>次の名所</small>
-        <b id="nName"></b>
-        <span id="nRest"></span><span id="nWalk"></span>
-      </div>
-    </div>
-    <p class="blurb" id="nBlurb"></p>
-    <div class="pt"><img class="ic" src="img/ic-bag.png" alt=""> 旅ポイント <b id="pt">0</b> ポイント <small>（10m歩くと1ポイント）</small><span id="rank"></span></div>
+    <div class="emo" id="nEmo"></div>
+    <div class="nt"><small>次の名所</small><b id="nName"></b><span id="nRest"></span><span id="nWalk"></span></div>
+  </div>
+  <div id="mapBox">
+    <canvas id="map" role="img" aria-label="旅の地図"></canvas>
+    <div class="mt"><button id="mHere">いまの場所</button><button id="mAll">日本全体</button></div>
+    <div class="mb" style="bottom:22px"><button id="mIn" aria-label="地図を大きく">＋</button><button id="mOut" aria-label="地図を小さく">−</button></div>
+    <div id="mapC">地図 <a href="https://maps.gsi.go.jp/development/ichiran.html" target="_blank" rel="noopener">地理院タイル</a>｜道 <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">© OpenStreetMap</a></div>
+  </div>
+  <div class="pg">
     <div class="bar"><i id="barI"></i></div>
     <div class="stat">
       <span>旅した距離 <b id="total">0.0</b> km</span>
       <span>1周 <span id="loop"></span> km の <b id="pct">0</b>%<span id="lap"></span></span>
     </div>
   </div>
+</section>
 
-  <div class="card c100">
-    <h2>今日のコラーゲン100</h2>
-    <img class="pkg" src="img/c100.jpg" alt="ニッピコラーゲン100">
-    <div class="row" style="justify-content:space-between">
-      <div class="week" id="cWeek"></div>
-      <button id="cBtn">飲んだ！（+50ポイント）</button>
-      <div id="cDone" class="hide"><b>✨ 今日は記録ずみ</b> <button class="x" id="cUndo">取り消す</button></div>
+<section class="tab" id="t-walk">
+  <div class="card">
+    <h2><img class="ic" src="img/ic-shoe.png" alt=""> 今日のおさんぽ</h2>
+    <div id="gpsNum">0.00 <small style="font-size:16px;color:var(--m)">km</small></div>
+    <div id="gpsPt"></div>
+    <div id="gpsInfo">下のボタンを押して、歩きはじめましょう</div>
+    <div style="margin-top:8px">
+      <button id="startBtn">歩きはじめる</button>
+      <button id="stopBtn" class="o hide">歩きおわり（記録する）</button>
     </div>
-    <div class="note" id="cSk" style="margin-top:8px"></div>
+    <p class="note" style="margin:8px 0 0">歩いている間は、<b>画面をつけたまま</b>にしてください。電車や車の速さのときは数えません。</p>
   </div>
-
   <div class="card">
     <h2><img class="ic" src="img/ic-rocket.png" alt=""> 旅の進み方をえらぶ</h2>
     <div class="mul" id="mul">
@@ -187,51 +241,74 @@ header .ver{color:#fff;font-size:13px;margin:4px 0 0}
     </div>
     <div id="mulNote"></div>
   </div>
-
   <div class="card">
-    <h2><img class="ic" src="img/ic-shoe.png" alt=""> 今日のおさんぽ（歩いた距離を自動で測る）</h2>
-    <div id="gpsNum">0.00 <small style="font-size:16px;color:var(--m)">km</small></div>
-    <div id="gpsPt"></div>
-    <div id="gpsInfo">「歩きはじめる」を押すと、位置情報を使ってよいか聞かれます。「許可」を押してください</div>
-    <div style="margin-top:10px">
-      <button id="startBtn">歩きはじめる</button>
-      <button id="stopBtn" class="o hide">歩きおわり（記録する）</button>
-    </div>
-    <p class="note">※ 画面を消したり他のアプリに切り替えると計測が止まることがあります。歩いている間は画面をつけたままに（自動で消えないようにしています）。時速20kmをこえる速さ（電車・車など）は自動で数えません。</p>
-  </div>
-
-  <div class="card">
-    <h2><img class="ic" src="img/ic-pencil.png" alt=""> 歩いた距離を自分で入れる（歩数計などの数字）</h2>
-    <div class="row">
+    <details><summary>歩いた距離を自分で入れる（歩数計など）</summary>
+    <div class="row" style="margin-top:8px">
       <input type="date" id="mDate">
       <input type="number" id="mKm" inputmode="decimal" step="0.01" min="0" placeholder="km">
       <button id="mAdd">記録</button>
+    </div></details>
+  </div>
+</section>
+
+<section class="tab" id="t-point">
+  <div class="card ptB">
+    <h2><img class="ic" src="img/ic-bag.png" alt=""> 旅ポイント</h2>
+    <div><b id="pt">0</b> ポイント</div>
+    <span id="rank"></span>
+    <p class="note" style="margin:8px 0 0">10m歩くと1ポイント。コラーゲン100を飲むと1日50ポイント</p>
+  </div>
+  <div class="card c100">
+    <h2>今日のコラーゲン100</h2>
+    <img class="pkg" src="img/c100.jpg" alt="ニッピコラーゲン100">
+    <div class="row" style="justify-content:center">
+      <div class="week" id="cWeek"></div>
+      <button id="cBtn">飲んだ！（+50ポイント）</button>
+      <div id="cDone" class="hide"><b>✨ 今日は記録ずみ</b> <button class="x" id="cUndo">取り消す</button></div>
     </div>
+    <div class="note" id="cSk" style="margin-top:8px;text-align:center"></div>
   </div>
+</section>
 
-  <div class="card">
-    <h2><img class="ic" src="img/ic-map.png" alt=""> 旅の地図</h2>
-    <svg id="map" viewBox="0 0 312 372"></svg>
-  </div>
-
+<section class="tab" id="t-stamp">
   <div class="card">
     <h2><img class="ic" src="img/ic-stamp.png" alt=""> 名所スタンプ帳（<span id="stCnt">0</span>／47）</h2>
     <div class="stamps" id="stamps"></div>
-    <div id="stInfo">スタンプを押すと名所の紹介が出ます</div>
+    <p class="note" style="margin:8px 0 0">スタンプを押すと、名所の紹介が出ます</p>
   </div>
+</section>
 
+<section class="tab" id="t-log">
   <div class="card">
     <h2><img class="ic" src="img/ic-note.png" alt=""> 記録（<span id="cnt">0</span>回）</h2>
     <table id="hist"></table>
-    <div class="row" style="margin-top:10px">
+  </div>
+  <div class="card">
+    <div class="row">
+      <button class="l" id="stChg">スタート地点を変える</button>
       <button class="l" id="exp">控えを保存</button>
       <button class="l" id="impBtn">控えから戻す</button>
-      <button class="l" id="stChg">スタート地点を変える</button>
       <input type="file" id="imp" accept=".json" class="hide">
     </div>
-    <p class="note">記録はこのスマホのブラウザの中にだけ保存されます。機種変更の前に「控えを保存」をしてください。距離は名所どうしの直線距離です。</p>
+    <p class="note">記録はこのスマホの中にだけ残ります。機種変更の前に「控えを保存」をしてください。距離は、道に沿った道のりです（海をわたる所は船の道のりも入ります）。</p>
   </div>
+</section>
 </main>
+<nav id="nav">
+  <button data-t="trip" class="on"><img src="img/ic-map.png" alt="">旅</button>
+  <button data-t="walk"><img src="img/ic-shoe.png" alt="">歩く</button>
+  <button data-t="point"><img src="img/ic-bag.png" alt="">ポイント</button>
+  <button data-t="stamp"><img src="img/ic-stamp.png" alt="">スタンプ</button>
+  <button data-t="log"><img src="img/ic-note.png" alt="">記録</button>
+</nav>
+<div id="help" class="hide"><div class="hp">
+  <small id="hpN"></small>
+  <div class="hi" id="hpI"></div>
+  <h3 id="hpT"></h3>
+  <ul id="hpB"></ul>
+  <div class="hb"><button class="l" id="hpP">もどる</button><button id="hpG">つぎへ</button></div>
+  <button class="x" id="hpX">とじる</button>
+</div></div>
 
 <div id="stPop" class="hide">
   <div class="cv">
@@ -305,7 +382,7 @@ const S0=[
 ["三保の松原と富士山","静岡県",35.00,138.52,"🗻","松林のむこうに富士山。日本一の山が見えてきました。"],
 ["河口湖","山梨県",35.50,138.77,"🍇","富士山を湖にうつす絶景。山梨はぶどうの里。"],
 ["横浜みなとみらい","神奈川県",35.45,139.64,"🎡","港の夜景と大きな観覧車。中華街で食べ歩きも。"]];
-const VER="1.1.0",VDAY="2026年12月16日"; // 公開のたびに publish.py が上げる。手で直さない
+const VER="1.2.0",VDAY="2026年12月16日"; // 公開のたびに publish.py が上げる。手で直さない
 const STN=47; // スタンプの絵がある数（先頭から）。残りは絵文字で出す
 const stI=x=>{const i=S0.indexOf(x);return i>=0&&i<STN?'<img class="sti" src="img/st-'+i+'.png" alt="">':x[4]};
 const LAND=[
@@ -324,15 +401,20 @@ const $=id=>document.getElementById(id);
 function hav(a1,o1,a2,o2){const r=Math.PI/180,dA=(a2-a1)*r,dO=(o2-o1)*r;
   const h=Math.sin(dA/2)**2+Math.cos(a1*r)*Math.cos(a2*r)*Math.sin(dO/2)**2;return 12742*Math.asin(Math.sqrt(h));}
 const N=S0.length, SKEY=KEY+"-start";
-let S,SEG,CUM,D,LOOP;
-function build(st){S=S0.slice(st).concat(S0.slice(0,st));
-  SEG=S.map((p,i)=>{const q=S[(i+1)%N];return hav(p[2],p[3],q[2],q[3]);});
-  LOOP=SEG.reduce((a,b)=>a+b,0);CUM=[0];for(let i=0;i<N-1;i++)CUM.push(CUM[i]+SEG[i]);
-  D=S.map(s=>xy(s[2],s[3]))}
+let S,SEG,CUM,LOOP,OFF=0;
+// 道に沿った線を、地図の座標（メルカトル 0〜1）に直しておく
+const mx=lo=>(lo+180)/360,my=la=>{const s=Math.sin(la*Math.PI/180);return .5-Math.log((1+s)/(1-s))/(4*Math.PI)};
+const LEG=ROUTE_G.map(str=>{let i=0,a=0,b=0;const p=[];
+  const nx=()=>{let r=0,k=0,c;do{c=str.charCodeAt(i++)-63;r|=(c&31)<<k;k+=5}while(c>=32);return r&1?~(r>>1):r>>1};
+  while(i<str.length){a+=nx();b+=nx();p.push([mx(b/1e4),my(a/1e4)])}
+  const c=[0];let x0=9,y0=9,x1=0,y1=0;p.forEach((q,k)=>{if(k)c.push(c[k-1]+Math.hypot(q[0]-p[k-1][0],q[1]-p[k-1][1]));
+    x0=Math.min(x0,q[0]);x1=Math.max(x1,q[0]);y0=Math.min(y0,q[1]);y1=Math.max(y1,q[1])});
+  return{p,c,box:[x0,y0,x1,y1]}});
+const SPOT=ROUTE_P.map(q=>[mx(q[1]),my(q[0])]);
+function build(st){OFF=st;S=S0.slice(st).concat(S0.slice(0,st));SEG=ROUTE_KM.slice(st).concat(ROUTE_KM.slice(0,st));
+  LOOP=SEG.reduce((a,b)=>a+b,0);CUM=[0];for(let i=0;i<N-1;i++)CUM.push(CUM[i]+SEG[i])}
 const EV=[["🍡","茶店でひとやすみ。おだんごをごちそうになった",30],["🌈","大きな虹が出た！",50],["🐕","さんぽ中の犬と友だちになった",20],["🎐","すずしい風がふいてきた",20],["🍙","おにぎりをもらった",30],["📸","いい写真がとれた",20],["🌤️","今日は絶好のジョギングびより",10],["🎁","商店街の福引きが当たった！",80],["☔","とちゅうで雨やどり。でも楽しかった",10],["🐱","ねこに道をあんないしてもらった",30],["⭐","流れ星を見つけた！",100],["🚃","電車の運転士さんが手をふってくれた",20]];
 const RANK=[[0,"かけだし旅人"],[5000,"のんびり旅人"],[30000,"健脚の旅人"],[100000,"街道の達人"],[300000,"日本縦断の勇者"],[600000,"日本一周の名人"]];
-// 地図の座標。沖縄は九州の左下に寄せて描く
-function xy(lat,lon){if(lat<28){lat+=3.3;lon+=1.9}return[(lon-128.6)*0.82*21+6,(45.8-lat)*21+6]}
 let runs=[];
 try{runs=JSON.parse(localStorage.getItem(KEY)||"[]")}catch(e){runs=[]}
 function save(){localStorage.setItem(KEY,JSON.stringify(runs))}
@@ -354,16 +436,17 @@ function kmS(v){return v>=100?Math.round(v).toLocaleString():v.toFixed(v<10?2:1)
 function today(){const d=new Date();return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0")}
 function fmtT(s){if(!s)return"";const m=Math.floor(s/60);return m+"分"+String(Math.round(s%60)).padStart(2,"0")+"秒"}
 function pos(km){let d=km%LOOP,i=0;while(i<N-1&&d>=SEG[i]){d-=SEG[i];i++}
-  const t=SEG[i]?d/SEG[i]:0,a=D[i],b=D[(i+1)%N];
-  return{i,lap:Math.floor(km/LOOP),rest:SEG[i]-d,x:a[0]+(b[0]-a[0])*t,y:a[1]+(b[1]-a[1])*t}}
+  const t=SEG[i]?d/SEG[i]:0,g=LEG[(i+OFF)%N],L=g.c[g.c.length-1]*t;let k=1;while(k<g.c.length-1&&g.c[k]<L)k++;
+  const u=(g.c[k]-g.c[k-1])?(L-g.c[k-1])/(g.c[k]-g.c[k-1]):0,a=g.p[k-1],b=g.p[k];
+  return{i,lap:Math.floor(km/LOOP),rest:SEG[i]-d,k,x:a[0]+(b[0]-a[0])*u,y:a[1]+(b[1]-a[1])*u}}
 function reached(km){const p=pos(km);return p.lap*N+p.i}   // 通過した名所の通し番号
 function esc(s){return String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]))}
 let sel=-1,wid=null;
-function stampInfo(i,p){const s=S[i],on=p.lap>0||i<=p.i;
-  if(on)return (PHOTO[s[0]]?'<img class="photo" src="img/'+PHOTO[s[0]]+'.jpg" alt="">':"")+stI(s)+" <b>"+s[0]+"</b>（"+s[1]+"）<br>"+s[5];
-  const need=CUM[i]-(trip()%LOOP);
-  return "🔒 <b>"+s[0]+"</b>（"+s[1]+"）<br>あと "+need.toFixed(1)+" km で到着します";}
-function drawMul(){document.querySelectorAll("#mul button").forEach(b=>{const on=+b.dataset.m===mul;
+function showPlace(i){const s=S[i],p=pos(trip()),on=p.lap>0||i<=p.i;popTo=null;
+  setPh($("popPh"),on?s[0]:"");$("popE").classList.toggle("hide",on);$("popE").innerHTML=on?"":"🔒";
+  $("popT").textContent=s[0];$("popS").innerHTML=esc(s[1])+"<br>"+(on?esc(s[5]):"あと <b>"+(CUM[i]-(trip()%LOOP)).toFixed(1)+" km</b> で到着します");
+  $("popOk").textContent="とじる";$("pop").querySelectorAll(".cf").forEach(e=>e.remove());$("pop").classList.remove("hide")}
+function drawMul(){document.querySelector("#nav [data-t=walk]").classList.toggle("live",wid!==null);document.querySelectorAll("#mul button").forEach(b=>{const on=+b.dataset.m===mul;
     b.classList.toggle("on",on);b.setAttribute("aria-pressed",on);b.disabled=wid!==null});
   const d=Math.ceil(LOOP/(3*mul)),y=Math.floor(d/365),mo=Math.round((d%365)/30.4);
   $("mulNote").innerHTML=(wid!==null?"歩いている間は変えられません。「歩きおわり」のあとに変えられます。":
@@ -381,34 +464,16 @@ function render(){
   $("nName").textContent=nx[0];
   $("nRest").textContent=nx[1]+"　あと "+p.rest.toFixed(1)+" km";
   $("nWalk").textContent=mul>1?"（"+mul+"倍なら、歩くのは約 "+kmS(p.rest/mul)+" km）":"";
-  $("nBlurb").textContent="いまは "+S[p.i][1]+"「"+S[p.i][0]+"」を出発して、"+nx[1]+"へ向かっています。";
   // コラーゲン100
   const had=drinks.includes(today()),sk=streak();
   $("cBtn").classList.toggle("hide",had);$("cDone").classList.toggle("hide",!had);
   $("cSk").innerHTML=sk?('<img class="ic" src="img/ic-fire.png" alt="">'+sk+"日つづいています"+(sk%7?"（あと"+(7-sk%7)+"日で +100ポイント）":"")):"毎日つづけると、7日ごとに +100ポイント";
   let w="";for(let k=6;k>=0;k--){const d=shift(today(),-k);w+='<i class="'+(drinks.includes(d)?"on":"")+'">'+(+d.slice(8))+'</i>'}
   $("cWeek").innerHTML=w;
-  // 地図
-  const poly=a=>a.map(q=>xy(q[1],q[0]).map(v=>v.toFixed(1)).join(",")).join(" ");
-  let s='<rect width="312" height="372" fill="#dff4fc"/>';
-  s+='<rect x="8" y="322" width="44" height="44" rx="6" fill="none" stroke="#a9d8ec" stroke-dasharray="3 3"/><text x="12" y="332" font-size="7" fill="#7fb6cf">沖縄</text>';
-  LAND.forEach(a=>{s+='<polygon points="'+poly(a)+'" fill="#cdeec2" stroke="#9ed694" stroke-width="2.5" stroke-linejoin="round"/>'});
-  const all=D.concat([D[0]]).map(q=>q.join(",")).join(" ");
-  s+='<polyline fill="none" stroke="#fff" stroke-width="2.2" stroke-linejoin="round" opacity=".9" points="'+all+'"/>';
-  s+='<polyline fill="none" stroke="#86b0dc" stroke-width="1.2" stroke-dasharray="3 2.5" stroke-linejoin="round" points="'+all+'"/>';
-  if(total>0){const done=D.slice(0,p.i+1).concat([[p.x,p.y]]);
-    s+='<polyline fill="none" stroke="#004ea2" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round" points="'+done.map(q=>q.join(",")).join(" ")+'"/>'}
-  D.forEach((q,i)=>{const on=p.lap>0||i<=p.i;
-    s+='<circle cx="'+q[0]+'" cy="'+q[1]+'" r="'+(on?3:2.4)+'" fill="'+(on?"#ffd24a":"#fff")+'" stroke="'+(on?"#004ea2":"#7fa9d8")+'" stroke-width="1.2"/>'});
-  const nd=D[(p.i+1)%N];
-  {const i=S0.indexOf(nx);s+=i<STN?'<image href="img/st-'+i+'.png" x="'+(nd[0]-8)+'" y="'+(nd[1]-20)+'" width="16" height="16"/>':'<text x="'+nd[0]+'" y="'+(nd[1]-7)+'" font-size="13" text-anchor="middle">'+nx[4]+'</text>'}
-  s+='<circle cx="'+p.x+'" cy="'+p.y+'" r="9" fill="#fff" stroke="#004ea2" stroke-width="2"/><text x="'+p.x+'" y="'+(p.y+4.5)+'" font-size="12"></text><image href="img/ic-walk.png" x="'+(p.x-8)+'" y="'+(p.y-8)+'" width="16" height="16"/>';
-  s+='<text x="304" y="364" font-size="8" fill="#7fb6cf" text-anchor="end">'+esc(S[p.i][1])+' → '+esc(nx[1])+'</text>';
-  $("map").innerHTML=s;
+  drawMap();
   // スタンプ帳
   $("stCnt").textContent=p.lap>0?N:p.i+1;
   $("stamps").innerHTML=S.map((x,i)=>'<button class="st'+((p.lap>0||i<=p.i)?" on":"")+(i===sel?" sel":"")+'" data-i="'+i+'" aria-label="'+esc(x[0])+'">'+stI(x)+'</button>').join("");
-  if(sel>=0)$("stInfo").innerHTML=stampInfo(sel,p);
   // 記録
   $("cnt").textContent=runs.length;
   const list=runs.slice().sort((x,y)=>y.date<x.date?-1:y.date>x.date?1:y.id-x.id);
@@ -429,12 +494,12 @@ function result(b,a,km,ev){
   for(let k=0;k<22;k++){const e=document.createElement("span");e.className="cf";e.textContent=em[k%em.length];
     e.style.left=(Math.random()*100)+"%";e.style.animationDuration=(2+Math.random()*2.5)+"s";e.style.animationDelay=(Math.random()*.8)+"s";pop.appendChild(e)}}
   pop.classList.remove("hide")}
-$("popOk").onclick=()=>$("pop").classList.add("hide");
+let popTo=null;$("popOk").onclick=()=>{$("pop").classList.add("hide");if(popTo){tab(popTo);popTo=null;mapHere()}};
 function add(date,km,src,sec){const b=reached(trip()),ev=EV[Math.floor(Math.random()*EV.length)];
   km=Math.round(km*100)/100;
   runs.push({id:Date.now(),date,km,src,sec:sec||0,ev:ev[0],m:mul});save();
-  const a=reached(trip());if(a>b)sel=a%N;render();result(b,a,km,ev)}
-$("cBtn").onclick=()=>{if(drinks.includes(today()))return;drinks.push(today());localStorage.setItem(CKEY,JSON.stringify(drinks));render();
+  const a=reached(trip());if(a>b)sel=a%N;render();result(b,a,km,ev);popTo="trip"}
+$("cBtn").onclick=()=>{if(drinks.includes(today()))return;popTo=null;drinks.push(today());localStorage.setItem(CKEY,JSON.stringify(drinks));render();
   const sk=streak(),wk=sk%7===0;
   {const ph=$("popPh");ph.src="img/c100.jpg";ph.alt="";ph.classList.remove("hide");ph.classList.add("pk");$("popE").classList.add("hide")}$("popT").textContent="+"+(wk?150:50)+" ポイント ゲット！";
   $("popS").innerHTML="今日のコラーゲン100、記録しました。<br>"+(wk?"🎊 7日連続ボーナス +100ポイント！<br>":"")+'<img class="ic" src="img/ic-fire.png" alt="">'+sk+"日つづいています"+'<div class="ptl">合計 '+pts().toLocaleString()+' ポイント</div>';
@@ -443,6 +508,84 @@ $("cBtn").onclick=()=>{if(drinks.includes(today()))return;drinks.push(today());l
     e.style.left=(Math.random()*100)+"%";e.style.animationDuration=(2+Math.random()*2.5)+"s";e.style.animationDelay=(Math.random()*.8)+"s";pop.appendChild(e)}}
   pop.classList.remove("hide")};
 $("cUndo").onclick=()=>{drinks=drinks.filter(d=>d!==today());localStorage.setItem(CKEY,JSON.stringify(drinks));render()};
+// 画面の切り替え
+function tab(n){document.querySelectorAll(".tab").forEach(e=>e.classList.toggle("on",e.id==="t-"+n));
+  document.querySelectorAll("#nav button").forEach(b=>{const on=b.dataset.t===n;b.classList.toggle("on",on);b.setAttribute("aria-current",on?"page":"false")});
+  $("main").scrollTop=0;if(n==="trip")sizeMap()}
+$("nav").onclick=e=>{const b=e.target.closest("button");if(b)tab(b.dataset.t)};
+// 地図。線・アイコンは画面の大きさで描くので、拡大しても大きくならない
+const cv=$("map"),cx=cv.getContext("2d");let V={x:.89,y:.4,z:6},mw=0,mh=0,dpr=1,raf=0;
+const TL=new Map(),IM={};
+function img(u){if(!IM[u]){const i=IM[u]=new Image();i.onload=drawMap;i.src=u}return IM[u]}
+function tile(z,x,y){const k=z+"/"+x+"/"+y;let i=TL.get(k);
+  if(!i){i=new Image();i.onload=()=>{i.ok=1;drawMap()};i.src="https://cyberjapandata.gsi.go.jp/xyz/pale/"+k+".png";TL.set(k,i);if(TL.size>260)TL.delete(TL.keys().next().value)}
+  return i.ok?i:null}
+function sizeMap(){const b=$("mapBox").getBoundingClientRect();if(b.width<10||b.height<10)return;
+  const first=!mw;mw=b.width;mh=b.height;dpr=Math.min(3,window.devicePixelRatio||1);cv.width=mw*dpr;cv.height=mh*dpr;if(first)mapHere();else drawMap()}
+function clampV(){V.z=Math.max(3.8,Math.min(14,V.z));V.x=Math.max(.84,Math.min(.92,V.x));V.y=Math.max(.34,Math.min(.45,V.y))}
+function fit(b,pad,max){if(!mw)return;const z=Math.log2(Math.min((mw-pad*2)/(b[2]-b[0]||1e-9),(mh-pad*2)/(b[3]-b[1]||1e-9))/256);
+  V={x:(b[0]+b[2])/2,y:(b[1]+b[3])/2,z:Math.min(z,max)};clampV();drawMap()}
+function mapHere(){if(!mw)return;const p=pos(trip()),b=LEG[(p.i+OFF)%N].box,R=86,T=56; // 右の＋−と上のボタンに隠れないように寄せる
+  const z=Math.min(13,Math.log2(Math.min((mw-R-34)/(b[2]-b[0]||1e-9),(mh-T-44)/(b[3]-b[1]||1e-9))/256)),s=256*2**z;
+  V={x:(b[0]+b[2])/2+(R-34)/2/s,y:(b[1]+b[3])/2-(T-44)/2/s-8/s,z};clampV();drawMap()}
+function mapAll(){fit([mx(127.2),my(45.9),mx(146),my(24.6)],6,9)}
+function zoom(d,px,py){const s0=256*2**V.z;px=px??mw/2;py=py??mh/2;const wx=V.x+(px-mw/2)/s0,wy=V.y+(py-mh/2)/s0;
+  V.z=Math.max(3.8,Math.min(14,V.z+d));const s=256*2**V.z;V.x=wx-(px-mw/2)/s;V.y=wy-(py-mh/2)/s;clampV();drawMap()}
+function drawMap(){if(!raf)raf=requestAnimationFrame(()=>{raf=0;paint()})}
+function paint(){if(!mw)return;const s=256*2**V.z,X=x=>(x-V.x)*s+mw/2,Y=y=>(y-V.y)*s+mh/2,p=pos(trip());
+  cx.setTransform(dpr,0,0,dpr,0,0);cx.fillStyle="#dff4fc";cx.fillRect(0,0,mw,mh);
+  // 地図が届くまで・電波がないときは、かんたんな日本の形
+  cx.fillStyle="#cdeec2";LAND.forEach(a=>{cx.beginPath();a.forEach(q=>cx.lineTo(X(mx(q[0])),Y(my(q[1]))));cx.fill()});
+  const z=Math.max(5,Math.min(15,Math.round(V.z))),n=2**z,w=s/n;
+  for(let i=Math.floor((V.x-mw/2/s)*n);i<=(V.x+mw/2/s)*n;i++)for(let j=Math.floor((V.y-mh/2/s)*n);j<=(V.y+mh/2/s)*n;j++){
+    const im=tile(z,i,j);if(im)cx.drawImage(im,X(i/n),Y(j/n),w+.5,w+.5)}
+  cx.lineJoin=cx.lineCap="round";
+  const trace=(g,a,b,end)=>{let lx=1e9,ly=1e9;for(let k=a;k<=b;k++){const x=X(g.p[k][0]),y=Y(g.p[k][1]);
+      if(k===a)cx.moveTo(x,y);else if(Math.abs(x-lx)+Math.abs(y-ly)>1.5||k===b)cx.lineTo(x,y);else continue;lx=x;ly=y}
+    if(end)cx.lineTo(X(end[0]),Y(end[1]))};
+  const see=g=>X(g.box[2])>-20&&X(g.box[0])<mw+20&&Y(g.box[3])>-20&&Y(g.box[1])<mh+20;
+  const far=V.z<7,me=[p.x,p.y];
+  cx.beginPath();LEG.forEach(g=>{if(see(g))trace(g,0,g.p.length-1)});
+  cx.strokeStyle="rgba(255,255,255,.95)";cx.lineWidth=far?4.5:8;cx.stroke();
+  cx.setLineDash(far?[3,4.5]:[7,8]);cx.strokeStyle="#2f7fd0";cx.lineWidth=far?2.2:4;cx.stroke();cx.setLineDash([]);
+  if(trip()>0){cx.beginPath();for(let i=0;i<=p.i;i++){const g=LEG[(i+OFF)%N];if(see(g))i<p.i?trace(g,0,g.p.length-1):trace(g,0,p.k-1,me)}
+    cx.strokeStyle="#fff";cx.lineWidth=far?5.5:9;cx.stroke();cx.strokeStyle="#004ea2";cx.lineWidth=far?3.2:5.5;cx.stroke()}
+  const ni=(p.i+1)%N;
+  for(let r=0;r<2;r++)for(let i=0;i<N;i++){if((i===ni)!==(r===1))continue;const q=SPOT[(i+OFF)%N],x=X(q[0]),y=Y(q[1]),on=p.lap>0||i<=p.i;
+    if(x<-30||y<-30||x>mw+30||y>mh+30)continue;
+    const R=i===ni?(far?14:21):far?4.5:17;cx.beginPath();cx.arc(x,y,R,0,7);cx.fillStyle=far&&i!==ni?(on?"#ffd24a":"#fff"):"#fff";cx.fill();
+    cx.strokeStyle=i===ni?"#ffb300":on?"#004ea2":"#86b0dc";cx.lineWidth=i===ni?3.5:far?1.6:2.5;cx.stroke();
+    if(!far||i===ni){const m=img("img/st-"+(i+OFF)%N+".png");if(m.complete&&m.naturalWidth){cx.globalAlpha=on||i===ni?1:.45;const d=R*1.5;cx.drawImage(m,x-d/2,y-d/2,d,d);cx.globalAlpha=1}}}
+  const x=X(p.x),y=Y(p.y);cx.beginPath();const w2=far?17:23;cx.arc(x,y,w2,0,7);cx.fillStyle="#fff";cx.fill();cx.strokeStyle="#004ea2";cx.lineWidth=far?3:4;cx.stroke();
+  const m=img("img/ic-walk.png");if(m.complete&&m.naturalWidth)cx.drawImage(m,x-w2*.78,y-w2*.78,w2*1.56,w2*1.56)}
+{const pt=new Map();let mv=0,lastT=0,d0=0;const at=e=>{const b=cv.getBoundingClientRect();return[e.clientX-b.left,e.clientY-b.top]};
+  cv.onpointerdown=e=>{cv.setPointerCapture(e.pointerId);if(!pt.size)mv=0;pt.set(e.pointerId,at(e));d0=0};
+  cv.onpointermove=e=>{if(!pt.has(e.pointerId))return;const o=pt.get(e.pointerId),q=at(e),s=256*2**V.z;pt.set(e.pointerId,q);
+    mv+=Math.hypot(q[0]-o[0],q[1]-o[1]);
+    if(pt.size===1){V.x-=(q[0]-o[0])/s;V.y-=(q[1]-o[1])/s;clampV();drawMap()}
+    else{const[a,b]=[...pt.values()],d=Math.hypot(a[0]-b[0],a[1]-b[1]),cxy=[(a[0]+b[0])/2,(a[1]+b[1])/2];mv=99;
+      if(d0>0&&d>0)zoom(Math.log2(d/d0),cxy[0],cxy[1]);d0=d;V.x-=(q[0]-o[0])/2/s;V.y-=(q[1]-o[1])/2/s;clampV();drawMap()}};
+  cv.onpointerup=cv.onpointercancel=e=>{const q=pt.get(e.pointerId);pt.delete(e.pointerId);d0=0;if(!q||e.type!=="pointerup"||pt.size||mv>8)return;
+    if(e.timeStamp-lastT<320){lastT=0;zoom(1,q[0],q[1]);return}lastT=e.timeStamp;
+    const s=256*2**V.z;let bi=-1,bd=24;SPOT.forEach((o,k)=>{const d=Math.hypot((o[0]-V.x)*s+mw/2-q[0],(o[1]-V.y)*s+mh/2-q[1]);if(d<bd){bd=d;bi=k}});
+    if(bi>=0&&V.z>=7){const k=(bi-OFF+N)%N,t=lastT;setTimeout(()=>{if(lastT===t)showPlace(k)},330)}};
+  cv.addEventListener("wheel",e=>{e.preventDefault();const q=at(e);zoom(e.deltaY<0?.5:-.5,q[0],q[1])},{passive:false})}
+// ＋は、歩いている人が見えていれば、その人を真ん中にして大きくする
+$("mIn").onclick=()=>{const p=pos(trip()),s=256*2**V.z;if(Math.abs((p.x-V.x)*s)<mw/2&&Math.abs((p.y-V.y)*s)<mh/2){V.x=p.x;V.y=p.y}zoom(1)};$("mOut").onclick=()=>zoom(-1);$("mHere").onclick=mapHere;$("mAll").onclick=mapAll;
+addEventListener("resize",sizeMap);if(window.ResizeObserver)new ResizeObserver(sizeMap).observe($("mapBox"));
+// 使い方
+const HELP=[
+["ic-map","歩いた分だけ、日本を旅します",["歩いた距離を、スマホが<b>自動で測ります</b>","歩いた分だけ、地図の上の人が<b>道に沿って</b>進みます","47の名所を、ぐるっと一周しましょう"]],
+["ic-shoe","「歩く」を押して、出発",["下の<b>「歩く」</b>を押し、<b>「歩きはじめる」</b>を押します","位置情報を聞かれたら<b>「許可」</b>を押します","<b>画面をつけたまま</b>歩いてください"]],
+["ic-walk","歩きおわったら、記録",["<b>「歩きおわり」</b>を押すと、旅が進みます","歩数計の数字を、自分で入れることもできます","早く進みたいときは<b>10倍・100倍</b>を選べます"]],
+["ic-stamp","名所に着くと、スタンプ",["着いた名所の<b>スタンプ</b>がもらえます","下の<b>「スタンプ」</b>で、名所の写真と紹介が見られます","地図は、2本の指や<b>＋</b>で大きくできます"]],
+["c100","飲んで、ポイント",["10m歩くと<b>1ポイント</b>たまります","コラーゲン100を飲んだら<b>「ポイント」</b>を開き、<b>「飲んだ！」</b>を押すと50ポイント","7日つづけると、さらに100ポイント"]]];
+let hi=0;
+function help(i){hi=i;const h=HELP[i];$("hpN").textContent="使い方　"+(i+1)+"／"+HELP.length;
+  $("hpI").innerHTML='<img src="img/'+h[0]+(h[0]==="c100"?".jpg":".png")+'" alt="">';$("hpT").textContent=h[1];$("hpB").innerHTML=h[2].map(x=>"<li>"+x+"</li>").join("");
+  $("hpP").style.visibility=i?"visible":"hidden";$("hpG").textContent=i<HELP.length-1?"つぎへ":"はじめる";$("help").classList.remove("hide")}
+function helpEnd(){localStorage.setItem(KEY+"-help","1");$("help").classList.add("hide")}
+$("helpBtn").onclick=()=>help(0);$("hpX").onclick=helpEnd;$("hpP").onclick=()=>help(hi-1);$("hpG").onclick=()=>hi<HELP.length-1?help(hi+1):helpEnd();
 // スタート地点
 function askStart(){$("stSel").innerHTML=S0.map((x,i)=>'<option value="'+i+'">'+x[1]+"："+x[0]+'</option>').join("");
   $("stSel").value=needStart&&isNaN(startIdx)?0:startIdx;$("stNo").classList.toggle("hide",isNaN(startIdx));stShow();$("stPop").classList.remove("hide");$("stPop").scrollTop=0;document.body.style.overflow="hidden"}
@@ -450,9 +593,9 @@ function stShow(){const x=S0[+$("stSel").value];$("stPh").src="img/"+PHOTO[x[0]]
 function stHide(){$("stPop").classList.add("hide");document.body.style.overflow=""}
 $("stSel").onchange=stShow;$("stNo").onclick=stHide;
 $("stOk").onclick=()=>{startIdx=+$("stSel").value;localStorage.setItem(SKEY,startIdx);build(startIdx);sel=-1;
-  $("stInfo").textContent="スタンプを押すと名所の紹介が出ます";stHide();render();scrollTo(0,0)};
+  stHide();tab("trip");render();mapHere();if(!localStorage.getItem(KEY+"-help"))help(0)};
 $("stChg").onclick=()=>{if(!runs.length||confirm("スタート地点を変えると、これまでの距離を新しいスタート地点から数え直します。よろしいですか？"))askStart()};
-$("stamps").addEventListener("click",e=>{const b=e.target.closest(".st");if(!b)return;sel=+b.dataset.i;render()});
+$("stamps").addEventListener("click",e=>{const b=e.target.closest(".st");if(!b)return;sel=+b.dataset.i;render();showPlace(sel)});
 $("hist").addEventListener("click",e=>{const id=e.target.dataset&&e.target.dataset.id;if(!id)return;
   const r=runs.find(x=>String(x.id)===id);if(r&&confirm(r.date+" の "+r.km.toFixed(2)+" km を削除しますか？")){runs=runs.filter(x=>x!==r);save();render()}});
 $("mDate").value=today();
@@ -501,8 +644,8 @@ $("imp").onchange=e=>{const f=e.target.files[0];if(!f)return;f.text().then(t=>{c
   if(!Array.isArray(d)||d.some(r=>typeof r.km!=="number"||!r.date)||!Array.isArray(c))throw 0;
   if(confirm(d.length+"回分の記録に置き換えますか？（いまの記録は消えます）")){runs=d;drinks=c.filter(x=>typeof x==="string");save();localStorage.setItem(CKEY,JSON.stringify(drinks));render()}}).catch(()=>alert("控えのファイルを読めませんでした"));e.target.value=""};
 document.querySelectorAll(".ver").forEach(e=>e.textContent="バージョン "+VER+"（"+VDAY+" 更新）");
-render();
-if(needStart)askStart();
+render();sizeMap();
+if(needStart)askStart();else if(wid!==null)tab("walk");
 </script>
 </body>
 </html>
