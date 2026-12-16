@@ -191,6 +191,10 @@ details summary{font-size:17px;font-weight:700;color:var(--p2);padding:4px 0;min
 .hp ul{text-align:left;font-size:18px;line-height:1.6;margin:0 0 14px;padding-left:1.2em;min-height:150px}.hp li{margin-bottom:6px}.hp li b{color:var(--p2)}
 .hb{display:flex;gap:8px}.hb button{flex:1;padding:12px 6px}
 #hpX{margin-top:10px}
+.mul.two{grid-template-columns:1fr 1fr}
+#gpsSt{font-size:16px;line-height:1.55;border-radius:12px;padding:9px 12px;margin-top:10px;background:var(--pl)}#gpsSt b{font-size:18px}
+#gpsSt.ok{background:#e3f5e6;color:#14532d}#gpsSt.ng{background:#fff4e0;color:#8a4b00}
+#t-walk.nogps #gpsNum,#t-walk.nogps #gpsPt,#t-walk.nogps #startBtn,#t-walk.nogps .gpsN{display:none}#t-walk.nogps #gpsInfo{font-size:17px;margin:12px 0 4px}
 /* 次の目的地（歩く画面・出発を決める画面） */
 .goal{display:flex;align-items:center;gap:10px;background:var(--pl);border-radius:16px;padding:8px 12px;text-align:left;line-height:1.35;font-size:16px}
 .goal .sti,.goal img{width:46px;height:46px;flex:none;margin:0}.goal>div{flex:1;min-width:0}.goal small{display:block;font-size:14px;color:var(--m)}.goal b{font-size:19px;color:var(--p2)}
@@ -271,13 +275,13 @@ button.dg{color:#b3261e!important;border-color:#e7b3af!important}
       <button id="startBtn">歩きはじめる</button>
       <button id="stopBtn" class="o hide">歩きおわり（記録する）</button>
     </div>
-    <p class="note" style="margin:8px 0 0">歩いている間は、<b>画面をつけたまま</b>にしてください。電車や車の速さのときは数えません。</p>
+    <p class="note gpsN" style="margin:8px 0 0">歩いている間は、<b>画面をつけたまま</b>にしてください。電車や車の速さのときは数えません。</p>
   </div>
   <div class="card">
     <div class="mr"><span><img class="ic" src="img/ic-rocket.png" alt=""> 旅の進み方 <b id="mulNow"></b></span><button class="l" id="mulChg">変える</button></div>
   </div>
   <div class="card">
-    <details><summary>歩いた距離を自分で入れる（歩数計など）</summary>
+    <details id="mBox"><summary>歩いた距離を自分で入れる（歩数計など）</summary>
     <div class="row" style="margin-top:8px">
       <input type="date" id="mDate">
       <input type="number" id="mKm" inputmode="decimal" step="0.01" min="0" placeholder="km">
@@ -377,6 +381,18 @@ button.dg{color:#b3261e!important;border-color:#e7b3af!important}
   <button id="setOk">決定</button>
   <button id="setNo" class="l">変えずにもどる</button>
   <div class="card" style="margin-top:16px">
+    <h3>GPS（位置情報）</h3>
+    <div class="mul two" id="gpsSel">
+      <button data-g="1">使う<small>自動で測る</small></button>
+      <button data-g="0">使わない<small>自分で入れる</small></button>
+    </div>
+    <div id="gpsBox">
+      <div id="gpsSt" role="status"></div>
+      <button class="l" id="gpsTest">GPSが動くか確かめる</button>
+    </div>
+    <p class="note" style="margin:8px 0 0">いる場所は、距離を測るためだけに使います。場所の記録は残らず、どこにも送りません。</p>
+  </div>
+  <div class="card">
     <h3>記録</h3>
     <button class="l" id="exp">控えを保存</button>
     <button class="l" id="impBtn">控えから戻す</button>
@@ -447,7 +463,7 @@ const S0=[
 ["三保の松原と富士山","静岡県",35.00,138.52,"🗻","松林のむこうに富士山。日本一の山が見えてきました。"],
 ["河口湖","山梨県",35.50,138.77,"🍇","富士山を湖にうつす絶景。山梨はぶどうの里。"],
 ["横浜みなとみらい","神奈川県",35.45,139.64,"🎡","港の夜景と大きな観覧車。中華街で食べ歩きも。"]];
-const VER="1.5.1",VDAY="2026年12月16日"; // 公開のたびに publish.py が上げる。手で直さない
+const VER="1.6.0",VDAY="2026年12月16日"; // 公開のたびに publish.py が上げる。手で直さない
 const STN=47; // スタンプの絵がある数（先頭から）。残りは絵文字で出す
 const stI=x=>{const i=S0.indexOf(x);return i>=0&&i<STN?'<img class="sti" src="img/st-'+i+'.png" alt="">':x[4]};
 const LAND=[
@@ -668,7 +684,8 @@ const TOUR=[
 {t:"準備ができました",b:"歩くときは<b>「歩く」→「歩きはじめる」</b>です。いってらっしゃい！",btn:"旅をはじめる"}];
 const TB=4,TWALK={t:"計測がはじまりました",b:"<b>画面をつけたまま</b>歩いてください。歩きおわったら、光っている所を押します。",at:"#stopBtn",btn:"わかりました"};
 let ti=-1,ts=null;
-function tour(i){ti=i;ts=TOUR[i];if(ts.tab)tab(ts.tab);if(i===TOUR.length-1)tab("trip");$("tour").classList.remove("hide");tourDraw()}
+function tour(i){if(i===3&&!gpsOn)i=4; // GPSを使わない人には「歩きはじめる」の案内を出さない
+  ti=i;ts=TOUR[i];if(ts.tab)tab(ts.tab);if(i===TOUR.length-1)tab("trip");$("tour").classList.remove("hide");tourDraw()}
 function tourAt(){if(!ts||!ts.at)return null;let e=document.querySelector(ts.at);if(e.classList.contains("hide")&&ts.alt)e=document.querySelector(ts.alt);return e}
 function tourDraw(){if(!ts)return;const e=tourAt(),H=innerHeight,hole=$("tHole"),ar=$("tArr"),bx=$("tBox");
   $("tour").classList.toggle("tap",!!ts.tap);$("tT").textContent=ts.t;$("tB").innerHTML=ts.b;
@@ -713,12 +730,33 @@ $("stOk").onclick=()=>{if(isNaN(startIdx))setStart(+$("stSel").value);
   $("stPop").classList.add("hide");tab(wid!==null?"walk":"trip");render();mapHere();if(wid===null&&!localStorage.getItem(TKEY))tour(0)};
 // 設定
 let mul0=1;
-function openSet(){mul0=mul;$("setF").appendChild($("form"));$("stSel").value=isNaN(startIdx)?0:startIdx;stShow();drawMul();
+function openSet(){mul0=mul;$("setF").appendChild($("form"));$("stSel").value=isNaN(startIdx)?0:startIdx;stShow();drawMul();gpsView();if(wid===null)gpsCheck();else gpsMsg("ok","<b>いま計測しています</b>");$("gpsTest").disabled=wid!==null;
   $("undo").classList.toggle("hide",!localStorage.getItem(UKEY));$("setPop").classList.remove("hide");$("setPop").scrollTop=0}
 function closeSet(){$("setPop").classList.add("hide");render();mapHere();if(!$("stPop").classList.contains("hide"))askStart()}
 $("setOk").onclick=()=>{if(wid===null&&+$("stSel").value!==startIdx)setStart(+$("stSel").value);closeSet()};
 $("setNo").onclick=()=>{if(wid===null){mul=mul0;localStorage.setItem(MKEY,mul)}closeSet()};
 $("stSet").onclick=$("toSet").onclick=$("mulChg").onclick=openSet;$("toTop").onclick=$("homeBtn").onclick=()=>askStart();
+// GPS（位置情報）の設定
+const GKEY=KEY+"-gps";let gpsOn=localStorage.getItem(GKEY)!=="0";
+const iOS=/iPhone|iPad/.test(navigator.userAgent);
+function gpsMsg(c,h){$("gpsSt").className=c;$("gpsSt").innerHTML=h}
+function gpsNG(){gpsMsg("ng","<b>止められています</b><br>"+(iOS?"iPhoneの「設定」→「プライバシーとセキュリティ」→「位置情報サービス」→「SafariのWebサイト」で、「このアプリの使用中」をえらんでください。":"画面のいちばん上、アドレスの左のマークを押す →「権限」→「位置情報」を<b>許可</b>にしてください。")+"<br>そのあと、このページを開き直してください。")}
+function gpsView(){document.querySelectorAll("#gpsSel button").forEach(b=>{const on=(b.dataset.g==="1")===gpsOn;b.classList.toggle("on",on);b.setAttribute("aria-pressed",on);b.disabled=wid!==null});
+  $("gpsBox").classList.toggle("hide",!gpsOn);$("t-walk").classList.toggle("nogps",!gpsOn);
+  if(!gpsOn){$("gpsInfo").textContent="歩数計などの距離を、下に入れてください";$("mBox").open=true}
+  else if($("gpsInfo").textContent.startsWith("歩数計"))$("gpsInfo").textContent="下のボタンを押して、歩きはじめましょう"}
+async function gpsCheck(){if(!("geolocation"in navigator)){gpsMsg("ng","<b>このスマホでは使えません</b><br>「使わない」にして、距離を自分で入れてください。");return}
+  let s="";try{s=(await navigator.permissions.query({name:"geolocation"})).state}catch(e){}
+  if(s==="denied")gpsNG();else if(s==="granted")gpsMsg("ok","<b>許可ずみです</b><br>下のボタンで、今いる場所で測れるか確かめられます。");
+  else gpsMsg("","<b>まだ確かめていません</b><br>下のボタンを押して、聞かれたら<b>「許可」</b>を押してください。")}
+$("gpsTest").onclick=()=>{if(!("geolocation"in navigator)){gpsCheck();return}
+  $("gpsTest").disabled=true;gpsMsg("","<b>確かめています…</b><br>少しお待ちください（長くて20秒）。");
+  navigator.geolocation.getCurrentPosition(p=>{$("gpsTest").disabled=false;const a=Math.round(p.coords.accuracy);
+    if(a<=35)gpsMsg("ok","<b>◎ よく測れます</b><br>今のずれは、およそ"+a+"mです。このまま歩けます。");
+    else gpsMsg("ng","<b>△ 電波が弱めです</b><br>今のずれは、およそ"+a+"mです。空の見える外に出ると、よくなります。")},
+   e=>{$("gpsTest").disabled=false;if(e.code===1)gpsNG();else gpsMsg("ng","<b>場所が見つかりません</b><br>スマホ本体の「位置情報」がオンか確かめて、空の見える外でもう一度押してください。")},
+   {enableHighAccuracy:true,timeout:20000,maximumAge:0})};
+$("gpsSel").onclick=e=>{const b=e.target.closest("button");if(!b||b.disabled)return;gpsOn=b.dataset.g==="1";localStorage.setItem(GKEY,gpsOn?"1":"0");gpsView();if(gpsOn)gpsCheck()};
 // 確かめる窓（消す・戻す）
 let rsDo=null;
 function ask(T,B,Y,f){$("rsT").textContent=T;$("rsB").innerHTML=B;$("rsYes").textContent=Y;rsDo=f;$("rsPop").classList.remove("hide")}
@@ -785,7 +823,7 @@ $("imp").onchange=e=>{const f=e.target.files[0];if(!f)return;f.text().then(t=>{c
   if(!Array.isArray(d)||d.some(r=>typeof r.km!=="number"||!r.date)||!Array.isArray(c))throw 0;
   if(confirm(d.length+"回分の記録に置き換えますか？（いまの記録は消えます）")){runs=d;drinks=c.filter(x=>typeof x==="string");save();localStorage.setItem(CKEY,JSON.stringify(drinks));render();closeSet()}}).catch(()=>alert("控えのファイルを読めませんでした"));e.target.value=""};
 document.querySelectorAll(".ver").forEach(e=>e.textContent="バージョン "+VER+"（"+VDAY+" 更新）");
-render();sizeMap();
+gpsView();render();sizeMap();
 if(wid!==null)tab("walk");else askStart();
 </script>
 </body>
