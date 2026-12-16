@@ -148,6 +148,8 @@ header h1{flex:none;padding:2px;border-radius:12px}
 header h1 img{height:50px;width:auto;border-radius:10px}
 .hdT{flex:1;min-width:0;font-size:18px;font-weight:800;line-height:1.25}
 header .ver{text-align:left;white-space:nowrap;letter-spacing:-.03em;font-size:clamp(10px,2.9vw,12px);margin:1px 0 0;font-weight:500}
+#homeBtn{flex:none;display:flex;align-items:center;gap:3px;background:#fff;color:var(--p2);box-shadow:none;font-size:16px;padding:8px 12px 8px 9px;min-height:44px}
+#homeBtn svg{width:22px;height:22px;border-radius:0}.hdT{text-align:center}header .hdT .ver{text-align:center}@media(max-width:380px){.hdT{font-size:15px}header{gap:6px}header .hdT .ver{font-size:9.5px}}
 #helpBtn{flex:none;background:#fff;color:var(--p2);box-shadow:none;font-size:16px;padding:8px 14px;min-height:44px}
 main{flex:1;min-height:0;width:100%;max-width:640px;overflow:auto;padding:10px;-webkit-overflow-scrolling:touch}
 main .card:last-child{margin-bottom:2px}
@@ -231,7 +233,7 @@ button.dg{color:#b3261e!important;border-color:#e7b3af!important}
 </head>
 <body>
 <header>
-  <h1><img src="img/logo.jpg" alt="日本一周 名所めぐり"></h1>
+  <button id="homeBtn"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 11.5 12 4l9 7.5M5.5 10v10h5v-6h3v6h5V10" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>トップ</button>
   <div class="hdT">日本一周 名所めぐり<div class="ver"></div></div>
   <button id="helpBtn">使い方</button>
 </header>
@@ -445,7 +447,7 @@ const S0=[
 ["三保の松原と富士山","静岡県",35.00,138.52,"🗻","松林のむこうに富士山。日本一の山が見えてきました。"],
 ["河口湖","山梨県",35.50,138.77,"🍇","富士山を湖にうつす絶景。山梨はぶどうの里。"],
 ["横浜みなとみらい","神奈川県",35.45,139.64,"🎡","港の夜景と大きな観覧車。中華街で食べ歩きも。"]];
-const VER="1.5.0",VDAY="2026年12月16日"; // 公開のたびに publish.py が上げる。手で直さない
+const VER="1.5.1",VDAY="2026年12月16日"; // 公開のたびに publish.py が上げる。手で直さない
 const STN=47; // スタンプの絵がある数（先頭から）。残りは絵文字で出す
 const stI=x=>{const i=S0.indexOf(x);return i>=0&&i<STN?'<img class="sti" src="img/st-'+i+'.png" alt="">':x[4]};
 const LAND=[
@@ -698,8 +700,8 @@ $("stSel").innerHTML=S0.map((x,i)=>'<option value="'+i+'">'+x[1]+"："+x[0]+'</o
 function askStart(){const first=isNaN(startIdx);$("stPop").classList.toggle("first",first);
   $("cvF").classList.toggle("hide",!first);$("cvNow").classList.toggle("hide",first);$("stSet").classList.toggle("hide",first);
   if(first){$("cvF").appendChild($("form"));$("stSel").value=0;$("stOk").textContent="この設定で出発！"}
-  else{const km=trip(),p=pos(km),n=S[(p.i+1)%N];$("stOk").textContent=km>0?"つづきから":"旅をはじめる";
-    $("cvNow").innerHTML="次は <b>"+esc(n[0])+"</b> まで あと <b>"+p.rest.toFixed(1)+" km</b><small>"+esc(S[0][0])+"から出発 ・ 進み方 "+mul+"倍 ・ "+pts().toLocaleString()+"ポイント</small>"}
+  else{const km=trip()+(wid!==null?dist/1000*mul:0),p=pos(km),n=S[(p.i+1)%N];$("stOk").textContent=wid!==null?"歩く画面にもどる":km>0?"つづきから":"旅をはじめる";
+    $("cvNow").innerHTML="次は <b>"+esc(n[0])+"</b> まで あと <b>"+p.rest.toFixed(1)+" km</b><small>"+esc(S[0][0])+"から出発 ・ 進み方 "+mul+"倍 ・ "+pts().toLocaleString()+"ポイント</small>"+(wid!==null?"<b>計測をつづけています</b>":"")}
   stShow();$("stPop").classList.remove("hide");$("stPop").scrollTop=0}
 function stShow(){{const i=+$("stSel").value,n=S0[(i+1)%N];$("goalF").innerHTML=stI(n)+"<div><small>最初の目的地</small><b>"+esc(n[0])+"</b>（"+esc(n[1])+"）<br>道のり "+ROUTE_KM[i].toFixed(1)+" km</div>";$("goalF").classList.toggle("hide",!isNaN(startIdx)&&i===startIdx)}
   const x=isNaN(startIdx)?S0[+$("stSel").value]:S[(pos(trip()).i+1)%N];$("stPh").src="img/"+PHOTO[x[0]]+".jpg";$("stSt").innerHTML=stI(x);
@@ -708,7 +710,7 @@ function stShow(){{const i=+$("stSel").value,n=S0[(i+1)%N];$("goalF").innerHTML=
 function setStart(i){startIdx=i;localStorage.setItem(SKEY,i);build(i);sel=-1}
 $("stSel").onchange=stShow;
 $("stOk").onclick=()=>{if(isNaN(startIdx))setStart(+$("stSel").value);
-  $("stPop").classList.add("hide");tab("trip");render();mapHere();if(!localStorage.getItem(TKEY))tour(0)};
+  $("stPop").classList.add("hide");tab(wid!==null?"walk":"trip");render();mapHere();if(wid===null&&!localStorage.getItem(TKEY))tour(0)};
 // 設定
 let mul0=1;
 function openSet(){mul0=mul;$("setF").appendChild($("form"));$("stSel").value=isNaN(startIdx)?0:startIdx;stShow();drawMul();
@@ -716,7 +718,7 @@ function openSet(){mul0=mul;$("setF").appendChild($("form"));$("stSel").value=is
 function closeSet(){$("setPop").classList.add("hide");render();mapHere();if(!$("stPop").classList.contains("hide"))askStart()}
 $("setOk").onclick=()=>{if(wid===null&&+$("stSel").value!==startIdx)setStart(+$("stSel").value);closeSet()};
 $("setNo").onclick=()=>{if(wid===null){mul=mul0;localStorage.setItem(MKEY,mul)}closeSet()};
-$("stSet").onclick=$("toSet").onclick=$("mulChg").onclick=openSet;$("toTop").onclick=()=>askStart();
+$("stSet").onclick=$("toSet").onclick=$("mulChg").onclick=openSet;$("toTop").onclick=$("homeBtn").onclick=()=>askStart();
 // 確かめる窓（消す・戻す）
 let rsDo=null;
 function ask(T,B,Y,f){$("rsT").textContent=T;$("rsB").innerHTML=B;$("rsYes").textContent=Y;rsDo=f;$("rsPop").classList.remove("hide")}
