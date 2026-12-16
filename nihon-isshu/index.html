@@ -189,8 +189,13 @@ details summary{font-size:17px;font-weight:700;color:var(--p2);padding:4px 0;min
 .hp ul{text-align:left;font-size:18px;line-height:1.6;margin:0 0 14px;padding-left:1.2em;min-height:150px}.hp li{margin-bottom:6px}.hp li b{color:var(--p2)}
 .hb{display:flex;gap:8px}.hb button{flex:1;padding:12px 6px}
 #hpX{margin-top:10px}
+/* 次の目的地（歩く画面・出発を決める画面） */
+.goal{display:flex;align-items:center;gap:10px;background:var(--pl);border-radius:16px;padding:8px 12px;text-align:left;line-height:1.35;font-size:16px}
+.goal .sti,.goal img{width:46px;height:46px;flex:none;margin:0}.goal>div{flex:1;min-width:0}.goal small{display:block;font-size:14px;color:var(--m)}.goal b{font-size:19px;color:var(--p2)}
+.goal .bar{height:9px;margin:5px 0 0;background:#fff}.goal .ok{color:#a35200;font-weight:700}
+#goalF{margin-top:8px;background:rgba(255,255,255,.85)}
 /* トップ画面と設定 */
-.cvP{margin-bottom:10px}.cvP>img{height:clamp(90px,21vh,230px)}#stPop.first .cvL{max-height:26vh}#stPop.first .cvP>img{height:clamp(80px,16vh,200px)}
+.cvP{margin-bottom:10px}.cvP>img{height:clamp(90px,21vh,230px)}#stPop.first .cvL{max-height:21vh}#stPop.first .cvP>img{height:clamp(76px,calc(44vh - 250px),220px)}#stPop.first .cvS{margin-bottom:8px}
 #cvNow{font-size:18px;line-height:1.6;color:var(--t);background:rgba(255,255,255,.8);border-radius:16px;padding:8px 12px}#cvNow b{color:var(--p2)}#cvNow small{display:block;font-size:15px;color:var(--m)}
 #stSet{margin-top:12px;font-size:19px;min-height:54px}
 .fl{font-size:18px;font-weight:700;color:var(--p2);text-align:left;margin:8px 0 5px}
@@ -207,7 +212,7 @@ button.dg{color:#b3261e!important;border-color:#e7b3af!important}
 .rs h3{font-size:22px;margin:0 0 8px;color:var(--t)}.rs p{font-size:17px;line-height:1.6;margin:0 0 12px}.rs button{width:100%;margin-top:10px;font-size:19px;min-height:56px}
 #rsYes{background:#b3261e;box-shadow:0 3px 0 #7f1a14}
 .mr{display:flex;align-items:center;justify-content:space-between;gap:8px;font-size:18px}.mr b{color:var(--p2);font-size:22px}.mr button{font-size:16px!important;min-height:44px}
-@media(max-height:690px){.cv{padding-top:6px;padding-bottom:8px}.cvL{max-height:24vh}.cvS{font-size:16px;margin:0 0 6px}#stPop.first .cvP{display:none}.cvP>img{height:88px}#stOk{min-height:58px;font-size:21px;margin-top:8px}#stSet{margin-top:8px;min-height:48px}.cv .ver{margin:6px 0 0;font-size:13px}.fl{margin:5px 0 3px}}
+@media(max-height:690px){.cv{padding-top:6px;padding-bottom:8px}.cvL{max-height:24vh}.cvS{font-size:16px;margin:0 0 6px}#stPop.first .cvP{display:none}#stPop.first .cvL{max-height:19vh}.goal{padding:5px 10px;font-size:15px}.goal .sti{width:38px;height:38px}.goal b{font-size:17px}.cvP>img{height:88px}#stOk{min-height:58px;font-size:21px;margin-top:8px}#stSet{margin-top:8px;min-height:48px}.cv .ver{margin:6px 0 0;font-size:13px}.fl{margin:5px 0 3px}}
 /* はじめての案内（押す場所を光らせる） */
 #tour{position:fixed;inset:0;z-index:8;overflow:hidden;touch-action:none}
 #tHole{position:absolute;border-radius:18px;box-shadow:0 0 0 4px #ffd24a,0 0 0 9999px rgba(10,30,60,.66)}
@@ -256,6 +261,7 @@ button.dg{color:#b3261e!important;border-color:#e7b3af!important}
 <section class="tab" id="t-walk">
   <div class="card">
     <h2><img class="ic" src="img/ic-shoe.png" alt=""> 今日のおさんぽ</h2>
+    <div class="goal" id="goalW"></div>
     <div id="gpsNum">0.00 <small style="font-size:16px;color:var(--m)">km</small></div>
     <div id="gpsPt"></div>
     <div id="gpsInfo">下のボタンを押して、歩きはじめましょう</div>
@@ -356,6 +362,7 @@ button.dg{color:#b3261e!important;border-color:#e7b3af!important}
   <div class="card" id="setF"><div id="form">
     <div class="fl">出発する場所</div>
     <select id="stSel" aria-label="出発する場所"></select>
+    <div class="goal" id="goalF"></div>
     <div id="stWarn" class="hide"></div>
     <div class="fl">旅の進み方</div>
     <div class="mul" id="mul">
@@ -438,7 +445,7 @@ const S0=[
 ["三保の松原と富士山","静岡県",35.00,138.52,"🗻","松林のむこうに富士山。日本一の山が見えてきました。"],
 ["河口湖","山梨県",35.50,138.77,"🍇","富士山を湖にうつす絶景。山梨はぶどうの里。"],
 ["横浜みなとみらい","神奈川県",35.45,139.64,"🎡","港の夜景と大きな観覧車。中華街で食べ歩きも。"]];
-const VER="1.4.0",VDAY="2026年12月16日"; // 公開のたびに publish.py が上げる。手で直さない
+const VER="1.5.0",VDAY="2026年12月16日"; // 公開のたびに publish.py が上げる。手で直さない
 const STN=47; // スタンプの絵がある数（先頭から）。残りは絵文字で出す
 const stI=x=>{const i=S0.indexOf(x);return i>=0&&i<STN?'<img class="sti" src="img/st-'+i+'.png" alt="">':x[4]};
 const LAND=[
@@ -528,6 +535,7 @@ function render(){
   let w="";for(let k=6;k>=0;k--){const d=shift(today(),-k);w+='<i class="'+(drinks.includes(d)?"on":"")+'">'+(+d.slice(8))+'</i>'}
   $("cWeek").innerHTML=w;
   drawMap();
+  goalW();
   // スタンプ帳
   $("stCnt").textContent=p.lap>0?N:p.i+1;
   $("stamps").innerHTML=S.map((x,i)=>'<button class="st'+((p.lap>0||i<=p.i)?" on":"")+(i===sel?" sel":"")+'" data-i="'+i+'" aria-label="'+esc(x[0])+'">'+stI(x)+'</button>').join("");
@@ -693,7 +701,8 @@ function askStart(){const first=isNaN(startIdx);$("stPop").classList.toggle("fir
   else{const km=trip(),p=pos(km),n=S[(p.i+1)%N];$("stOk").textContent=km>0?"つづきから":"旅をはじめる";
     $("cvNow").innerHTML="次は <b>"+esc(n[0])+"</b> まで あと <b>"+p.rest.toFixed(1)+" km</b><small>"+esc(S[0][0])+"から出発 ・ 進み方 "+mul+"倍 ・ "+pts().toLocaleString()+"ポイント</small>"}
   stShow();$("stPop").classList.remove("hide");$("stPop").scrollTop=0}
-function stShow(){const x=isNaN(startIdx)?S0[+$("stSel").value]:S[(pos(trip()).i+1)%N];$("stPh").src="img/"+PHOTO[x[0]]+".jpg";$("stSt").innerHTML=stI(x);
+function stShow(){{const i=+$("stSel").value,n=S0[(i+1)%N];$("goalF").innerHTML=stI(n)+"<div><small>最初の目的地</small><b>"+esc(n[0])+"</b>（"+esc(n[1])+"）<br>道のり "+ROUTE_KM[i].toFixed(1)+" km</div>";$("goalF").classList.toggle("hide",!isNaN(startIdx)&&i===startIdx)}
+  const x=isNaN(startIdx)?S0[+$("stSel").value]:S[(pos(trip()).i+1)%N];$("stPh").src="img/"+PHOTO[x[0]]+".jpg";$("stSt").innerHTML=stI(x);
   const ch=!isNaN(startIdx)&&+$("stSel").value!==startIdx&&trip()>0;$("stWarn").classList.toggle("hide",!ch);
   if(ch)$("stWarn").textContent="「決定」を押すと、これまでの "+kmS(trip())+" km を、新しい出発地から数え直します。距離とポイントは減りません。"}
 function setStart(i){startIdx=i;localStorage.setItem(SKEY,i);build(i);sel=-1}
@@ -737,7 +746,10 @@ function gpsStep(s,p){if(p.acc>35)return null;if(!s.last)return{last:p,veh:s.veh
   if(p.v!=null&&p.v>=0&&p.v<.3&&d<25)return keep;                     // 立ち止まっている
   if(dt>0&&d/dt>5.5){const f=s.fast+1;return{last:p,veh:f>=2?p.t+20000:s.veh,fast:f,add:0}}
   return{last:p,veh:s.veh,fast:0,add:p.t>=s.veh?d:0}}
-function showGps(){$("gpsNum").firstChild.nodeValue=(dist/1000).toFixed(2)+" ";
+// 次の目的地と、あと何km。歩いている間は減っていく
+function goalW(){const k0=trip(),k=k0+dist/1000*mul,p=pos(k),n=S[(p.i+1)%N],got=reached(k)>reached(k0),L=SEG[p.i];
+  $("goalW").innerHTML=stI(n)+"<div><small>"+(got?"<span class=ok>🎉 "+esc(S[p.i][0])+" に到着！</span> 次は":"次の目的地")+"</small><b>"+esc(n[0])+"</b> まで あと <b>"+p.rest.toFixed(p.rest<10?2:1)+" km</b><div class=bar><i style=width:"+((1-p.rest/L)*100).toFixed(1)+"%></i></div></div>"}
+function showGps(){goalW();$("gpsNum").firstChild.nodeValue=(dist/1000).toFixed(2)+" ";
   $("gpsPt").textContent=wid!==null?"+"+Math.round(dist/10).toLocaleString()+" ポイント"+(mul>1?"　旅は "+kmS(dist/1000*mul)+" km":""):""}
 async function lock(){try{if("wakeLock"in navigator)wl=await navigator.wakeLock.request("screen")}catch(e){}}
 document.addEventListener("visibilitychange",()=>{if(wid!==null&&document.visibilityState==="visible"){lock();watch()}});
