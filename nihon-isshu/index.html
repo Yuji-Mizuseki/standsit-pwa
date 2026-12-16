@@ -106,6 +106,20 @@ header h1{margin:0;background:#fff;border-radius:20px;padding:6px;line-height:0;
 header h1 img{width:100%;max-width:420px;height:auto;border-radius:14px}
 header p{text-align:center;margin-top:8px}
 .photo{display:block;width:100%;aspect-ratio:16/9;object-fit:cover;border-radius:16px;border:3px solid #fff;box-shadow:0 0 0 2px var(--line);margin:0 0 10px}
+#stPop{position:fixed;inset:0;z-index:8;overflow:auto;background:linear-gradient(#fff 0,#fff 34%,#cfe6fa 100%)}
+.cv{min-height:100%;max-width:460px;margin:0 auto;padding:max(10px,env(safe-area-inset-top)) 18px calc(18px + env(safe-area-inset-bottom));display:flex;flex-direction:column;justify-content:center;align-items:stretch;text-align:center}
+.cvL{width:100%;height:auto;max-height:38vh;object-fit:contain;display:block}
+.cvS{margin:2px 0 12px;font-size:18px;font-weight:700;color:var(--p2)}
+.cvP{position:relative;margin:0 0 14px}
+.cvP>img{display:block;width:100%;height:clamp(110px,25vh,230px);object-fit:cover;border-radius:20px;border:4px solid #fff;box-shadow:0 0 0 2px var(--line)}
+#stSt{position:absolute;right:8px;bottom:-14px;width:76px;height:76px;border-radius:50%;background:#fff;border:3px solid var(--y);display:flex;align-items:center;justify-content:center;font-size:40px}
+#stSt .sti{width:62px;height:62px;object-fit:contain}
+.ver{text-align:center;font-size:14px;color:var(--m);margin:12px 0 4px}
+header .ver{color:#fff;font-size:13px;margin:4px 0 0}
+.cvQ{font-size:21px;font-weight:700;color:var(--p2);margin:0 0 8px}
+#stSel{width:100%;background:#fff;font-size:20px}
+#stOk{width:100%;margin-top:12px;font-size:24px;min-height:68px}
+#stNo{margin-top:12px}
 #popPh{margin-bottom:6px}
 .ic{width:1.9em;height:1.9em;vertical-align:-.55em;margin-right:.15em}
 .card.c100{background:#fff}
@@ -129,7 +143,8 @@ header p{text-align:center;margin-top:8px}
 <body>
 <header>
   <h1><img src="img/logo.jpg" alt="日本一周 名所めぐり"></h1>
-  <p>好きな場所から出発。歩いた分だけ日本を旅しましょう</p>
+  <p>好きな場所から出発。<br>歩いた分だけ日本を旅しましょう</p>
+  <div class="ver"></div>
 </header>
 <main>
   <div class="card">
@@ -218,13 +233,16 @@ header p{text-align:center;margin-top:8px}
   </div>
 </main>
 
-<div id="stPop" class="ov hide">
-  <div class="ovIn">
-    <img src="img/ic-map.png" alt="" style="width:96px;height:96px">
-    <div class="ovT">どこから旅をはじめますか？</div>
-    <p class="note" style="margin:4px 0 12px">えらんだ名所から、走った距離のぶんだけ日本を一周します。</p>
-    <select id="stSel"></select>
-    <div style="margin-top:14px"><button id="stOk">ここから出発！</button></div>
+<div id="stPop" class="hide">
+  <div class="cv">
+    <img class="cvL" src="img/logo.jpg" alt="日本一周 名所めぐり">
+    <p class="cvS">歩いた分だけ、日本を旅しましょう</p>
+    <div class="cvP"><img id="stPh" alt=""><span id="stSt"></span></div>
+    <div class="cvQ">どこから出発しますか？</div>
+    <select id="stSel" aria-label="出発する場所"></select>
+    <button id="stOk">ここから出発！</button>
+    <button id="stNo" class="l hide">変えずにもどる</button>
+    <div class="ver"></div>
   </div>
 </div>
 <div id="pop" class="hide">
@@ -287,8 +305,9 @@ const S0=[
 ["三保の松原と富士山","静岡県",35.00,138.52,"🗻","松林のむこうに富士山。日本一の山が見えてきました。"],
 ["河口湖","山梨県",35.50,138.77,"🍇","富士山を湖にうつす絶景。山梨はぶどうの里。"],
 ["横浜みなとみらい","神奈川県",35.45,139.64,"🎡","港の夜景と大きな観覧車。中華街で食べ歩きも。"]];
+const VER="1.1.0",VDAY="2026年12月16日"; // 公開のたびに publish.py が上げる。手で直さない
 const STN=47; // スタンプの絵がある数（先頭から）。残りは絵文字で出す
-const stI=x=>{const i=S.indexOf(x);return i>=0&&i<STN?'<img class="sti" src="img/st-'+i+'.png" alt="">':x[4]};
+const stI=x=>{const i=S0.indexOf(x);return i>=0&&i<STN?'<img class="sti" src="img/st-'+i+'.png" alt="">':x[4]};
 const LAND=[
 [[140.0,41.5],[140.3,41.4],[140.7,41.75],[141.2,41.8],[140.9,42.1],[140.4,42.5],[140.95,42.35],[141.6,42.6],[142.5,42.2],[143.25,41.93],[143.4,42.3],[143.9,42.8],[144.4,43.0],[145.1,43.0],[145.8,43.35],[145.3,43.5],[145.2,43.9],[145.35,44.3],[144.8,44.0],[144.3,44.0],[143.4,44.35],[142.6,45.0],[141.95,45.5],[141.65,45.4],[141.75,44.9],[141.65,43.95],[141.35,43.3],[141.0,43.2],[140.5,43.35],[140.5,43.0],[140.3,42.8],[139.85,42.6],[139.8,42.2],[140.1,41.9]],
 [[141.45,41.4],[141.4,40.9],[141.5,40.5],[141.95,39.95],[142.05,39.6],[141.9,39.0],[141.55,38.3],[141.0,38.3],[141.0,37.8],[141.05,37.0],[140.6,36.3],[140.87,35.73],[140.4,35.2],[139.9,34.9],[139.8,35.3],[140.0,35.6],[139.75,35.6],[139.65,35.2],[139.15,35.25],[139.1,34.9],[138.85,34.6],[138.75,35.05],[138.5,35.0],[138.2,34.6],[137.6,34.65],[137.05,34.6],[137.0,34.8],[136.85,35.05],[136.65,34.9],[136.55,34.6],[136.9,34.3],[136.3,34.1],[135.95,33.6],[135.75,33.45],[135.35,33.7],[135.1,34.0],[135.15,34.3],[135.4,34.65],[135.0,34.65],[134.4,34.75],[133.95,34.5],[133.4,34.4],[132.5,34.3],[132.2,33.95],[131.75,34.0],[131.2,33.95],[130.9,33.95],[130.9,34.3],[131.4,34.45],[132.05,34.9],[132.65,35.4],[133.1,35.6],[133.4,35.5],[134.2,35.55],[134.9,35.65],[135.2,35.75],[135.5,35.5],[135.95,35.7],[136.0,36.0],[136.1,36.25],[136.65,36.7],[136.7,37.15],[136.75,37.4],[137.3,37.55],[137.25,37.2],[137.0,37.1],[137.05,36.8],[137.4,36.8],[138.0,37.1],[138.6,37.4],[138.9,37.85],[139.4,38.2],[139.75,38.8],[140.0,39.5],[139.7,39.9],[140.0,40.1],[139.9,40.6],[140.25,41.15],[140.65,40.9],[140.9,40.95],[141.15,41.2],[140.9,41.5]],
@@ -382,7 +401,7 @@ function render(){
   D.forEach((q,i)=>{const on=p.lap>0||i<=p.i;
     s+='<circle cx="'+q[0]+'" cy="'+q[1]+'" r="'+(on?3:2.4)+'" fill="'+(on?"#ffd24a":"#fff")+'" stroke="'+(on?"#004ea2":"#7fa9d8")+'" stroke-width="1.2"/>'});
   const nd=D[(p.i+1)%N];
-  {const i=S.indexOf(nx);s+=i<STN?'<image href="img/st-'+i+'.png" x="'+(nd[0]-8)+'" y="'+(nd[1]-20)+'" width="16" height="16"/>':'<text x="'+nd[0]+'" y="'+(nd[1]-7)+'" font-size="13" text-anchor="middle">'+nx[4]+'</text>'}
+  {const i=S0.indexOf(nx);s+=i<STN?'<image href="img/st-'+i+'.png" x="'+(nd[0]-8)+'" y="'+(nd[1]-20)+'" width="16" height="16"/>':'<text x="'+nd[0]+'" y="'+(nd[1]-7)+'" font-size="13" text-anchor="middle">'+nx[4]+'</text>'}
   s+='<circle cx="'+p.x+'" cy="'+p.y+'" r="9" fill="#fff" stroke="#004ea2" stroke-width="2"/><text x="'+p.x+'" y="'+(p.y+4.5)+'" font-size="12"></text><image href="img/ic-walk.png" x="'+(p.x-8)+'" y="'+(p.y-8)+'" width="16" height="16"/>';
   s+='<text x="304" y="364" font-size="8" fill="#7fb6cf" text-anchor="end">'+esc(S[p.i][1])+' → '+esc(nx[1])+'</text>';
   $("map").innerHTML=s;
@@ -426,9 +445,12 @@ $("cBtn").onclick=()=>{if(drinks.includes(today()))return;drinks.push(today());l
 $("cUndo").onclick=()=>{drinks=drinks.filter(d=>d!==today());localStorage.setItem(CKEY,JSON.stringify(drinks));render()};
 // スタート地点
 function askStart(){$("stSel").innerHTML=S0.map((x,i)=>'<option value="'+i+'">'+x[1]+"："+x[0]+'</option>').join("");
-  $("stSel").value=needStart&&isNaN(startIdx)?0:startIdx;$("stPop").classList.remove("hide")}
+  $("stSel").value=needStart&&isNaN(startIdx)?0:startIdx;$("stNo").classList.toggle("hide",isNaN(startIdx));stShow();$("stPop").classList.remove("hide");$("stPop").scrollTop=0;document.body.style.overflow="hidden"}
+function stShow(){const x=S0[+$("stSel").value];$("stPh").src="img/"+PHOTO[x[0]]+".jpg";$("stSt").innerHTML=stI(x)}
+function stHide(){$("stPop").classList.add("hide");document.body.style.overflow=""}
+$("stSel").onchange=stShow;$("stNo").onclick=stHide;
 $("stOk").onclick=()=>{startIdx=+$("stSel").value;localStorage.setItem(SKEY,startIdx);build(startIdx);sel=-1;
-  $("stInfo").textContent="スタンプを押すと名所の紹介が出ます";$("stPop").classList.add("hide");render()};
+  $("stInfo").textContent="スタンプを押すと名所の紹介が出ます";stHide();render();scrollTo(0,0)};
 $("stChg").onclick=()=>{if(!runs.length||confirm("スタート地点を変えると、これまでの距離を新しいスタート地点から数え直します。よろしいですか？"))askStart()};
 $("stamps").addEventListener("click",e=>{const b=e.target.closest(".st");if(!b)return;sel=+b.dataset.i;render()});
 $("hist").addEventListener("click",e=>{const id=e.target.dataset&&e.target.dataset.id;if(!id)return;
@@ -478,6 +500,7 @@ $("impBtn").onclick=()=>$("imp").click();
 $("imp").onchange=e=>{const f=e.target.files[0];if(!f)return;f.text().then(t=>{const j=JSON.parse(t),d=Array.isArray(j)?j:j.runs,c=Array.isArray(j)?[]:(j.drinks||[]);
   if(!Array.isArray(d)||d.some(r=>typeof r.km!=="number"||!r.date)||!Array.isArray(c))throw 0;
   if(confirm(d.length+"回分の記録に置き換えますか？（いまの記録は消えます）")){runs=d;drinks=c.filter(x=>typeof x==="string");save();localStorage.setItem(CKEY,JSON.stringify(drinks));render()}}).catch(()=>alert("控えのファイルを読めませんでした"));e.target.value=""};
+document.querySelectorAll(".ver").forEach(e=>e.textContent="バージョン "+VER+"（"+VDAY+" 更新）");
 render();
 if(needStart)askStart();
 </script>
