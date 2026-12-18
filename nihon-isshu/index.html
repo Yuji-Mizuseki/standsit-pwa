@@ -9,6 +9,7 @@
 <link rel="apple-touch-icon" href="img/icon-192.png">
 <link rel="manifest" href="manifest.json">
 <script src="route.js?v=2"></script>
+<script src="graph.js?v=1"></script>
 <title>日本一周 名所めぐり</title>
 <style>
 :root{--p:#004ea2;--p2:#003a7d;--pl:#dfeaf6;--bg:#f2f8fd;--y:#ffd24a;--sea:#dff4fc;--land:#cdeec2;--t:#1b2e45;--m:#465d77;--line:#c8dcf0}
@@ -78,6 +79,15 @@ td.k{text-align:right;font-weight:700;white-space:nowrap}
 #popIn{max-height:100%;overflow-y:auto;overscroll-behavior:contain}@media(max-height:700px){#popIn .photo{max-height:17vh;object-fit:cover}#popIn{padding:12px 14px}.mame{font-size:14px;margin:6px 0 2px;padding:6px 10px}#popIn .evc{margin:6px 0 4px;padding:5px 10px}#popT{font-size:22px}}
 #cTip{position:fixed;left:10px;right:10px;bottom:calc(84px + env(safe-area-inset-bottom));z-index:8;background:#fff;border:3px solid var(--y);border-radius:18px;padding:10px 40px 12px 14px;box-shadow:0 6px 18px rgba(0,40,90,.25);font-size:16px;line-height:1.6;color:var(--t);animation:pop .45s cubic-bezier(.2,1.6,.4,1);max-width:520px;margin:0 auto}
 #yoList .yo{display:flex;gap:10px;align-items:flex-start;padding:8px 0;border-top:1px dashed #cfe0f3}#yoList .yo b{font-size:16px}#yoList .yo i{font-style:normal;font-size:28px;line-height:1.1}#yoList .yo small{display:block;color:var(--m)}#yoList .yo p{margin:2px 0 0;font-size:15px;line-height:1.55}
+#dice{position:fixed;inset:0;background:rgba(16,40,74,.55);display:flex;align-items:center;justify-content:center;z-index:9;padding:16px}
+#diceIn{background:#fff;border-radius:26px;padding:18px 16px;text-align:center;max-width:360px;width:100%;max-height:100%;overflow-y:auto;border:4px solid var(--y)}
+#diceIn h3{margin:0 0 4px;font-size:21px;color:var(--p2)}#diceNow{margin:0 0 6px;font-size:15px}#diceMsg{font-size:14px;color:var(--m);margin:6px 0 10px}
+.die{width:96px;height:96px;margin:6px auto;background:#fff;border:3px solid var(--p2);border-radius:20px;display:grid;grid-template-columns:repeat(3,1fr);padding:10px;box-sizing:border-box;box-shadow:0 5px 0 #cfe0f3}
+.die i{width:18px;height:18px;margin:auto;border-radius:50%}.die i.on{background:var(--p2)}
+.dm{font-size:17px;margin:8px 0}.dm b{font-size:26px;color:#e8590c}
+.dop{display:flex;align-items:center;gap:10px;width:100%;text-align:left;background:#fff;color:var(--t);border:3px solid #bfd6ef;box-shadow:none;margin:8px 0;padding:8px 10px;min-height:64px}
+.dop .emo,.dop img{width:44px;height:44px;flex:none}.dop b{display:block;font-size:18px;color:var(--p2)}.dop small{color:var(--m);font-size:14px}
+#diceT{margin:10px 0 0;width:100%;font-size:19px}.diceB{margin-top:8px;font-size:17px;min-height:48px;width:100%}
 #cTipQ{font-weight:800;font-size:17px}#cTipQ:empty{display:none}#cTipB{display:flex;gap:12px;margin:8px 0 2px}#cTipB button{flex:1;font-size:26px;min-height:52px;padding:0;background:#fff;color:var(--p2);border:3px solid var(--p2);box-shadow:none}#cTipT b.ok{color:#14833b}#cTipT b.ng{color:#c2410c}#cTipT:empty{display:none}
 #cTip small{display:block;font-weight:800;color:#c98a00;font-size:14px}#cTipX{position:absolute;right:6px;top:6px;width:34px;height:34px;min-height:0;padding:0;border-radius:50%;background:#f1f4f8;color:var(--m);box-shadow:none;font-size:18px}
 .ptl{font-size:12px}.ptl b{color:#c98a00;font-size:14px}
@@ -253,8 +263,9 @@ button.dg{color:#b3261e!important;border-color:#e7b3af!important}
   <div class="nx">
     <img class="photo hide" id="nPh" alt="">
     <div class="emo" id="nEmo"></div>
-    <div class="nt"><small>次の名所</small><b id="nName"></b><span id="nRest"></span><span id="nWalk"></span></div>
+    <div class="nt"><small id="nSm">次の名所</small><b id="nName"></b><span id="nRest"></span><span id="nWalk"></span></div>
   </div>
+  <button id="diceT" class="hide">🎲 サイコロで次の行き先を決める</button>
   <div id="mapBox">
     <canvas id="map" role="img" aria-label="旅の地図"></canvas>
     <div class="mt"><button id="mHere">いまの場所</button><button id="mAll">日本全体</button></div>
@@ -265,7 +276,7 @@ button.dg{color:#b3261e!important;border-color:#e7b3af!important}
     <div class="bar"><i id="barI"></i></div>
     <div class="stat">
       <span>旅した距離 <b id="total">0.0</b> km</span>
-      <span>1周 <span id="loop"></span> km の <b id="pct">0</b>%<span id="lap"></span></span>
+      <span>47か所のうち <b id="pct">0</b> か所<span id="lap"></span></span>
     </div>
   </div>
 </section>
@@ -428,6 +439,16 @@ button.dg{color:#b3261e!important;border-color:#e7b3af!important}
 <div id="rsPop" class="hide"><div class="rs" role="alertdialog"><h3 id="rsT"></h3><p id="rsB"></p>
   <button id="rsNo">やめる</button><button id="rsYes"></button></div></div>
 <div id="cTip" class="hide" role="status"><button id="cTipX" aria-label="とじる">×</button><small id="cTipH">💡 コラーゲンの豆知識</small><div id="cTipQ"></div><div id="cTipB"><button data-a="o">○</button><button data-a="x">×</button></div><div id="cTipT"></div></div>
+<div id="dice" class="hide"><div id="diceIn">
+  <h3>🎲 次の行き先を決めよう</h3>
+  <p id="diceNow"></p>
+  <div id="dieBox"></div>
+  <p id="diceMsg">サイコロの目で、選べる数が決まります。<br>1・2＝1か所　3・4＝2か所　5・6＝3か所</p>
+  <button id="diceRoll">サイコロをふる</button>
+  <div id="diceOpt"></div>
+  <p id="diceBank" class="note"></p>
+  <button class="l" id="diceLater">あとで</button>
+</div></div>
 <div id="pop" class="hide">
   <div id="popIn">
     <img class="photo hide" id="popPh" alt="">
@@ -498,15 +519,14 @@ function tipShow(){if(!$("tour").classList.contains("hide"))return; // 案内の
   $("cTipQ").textContent=c.q||"";$("cTipB").classList.toggle("hide",!c.q);$("cTipT").textContent=c.q?"":c.t;$("cTipT").dataset.t=c.t;
   e.classList.add("hide");void e.offsetWidth;e.classList.remove("hide");sfx("tip");clearTimeout(tipT);tipT=setTimeout(()=>e.classList.add("hide"),c.q?90000:25000)}
 // 寄り道スポット（正本は tools/yorimichi_cand.json → tools/make_yorimichi.py で道に当てたもの）。[道の番号, 道の中の位置0〜1, 名前, 県, 緯度, 経度, 絵, 説明]
-const YORI=[[0, 0.2289, "柴又帝釈天", "東京都", 35.7585, 139.8775, "🍡", "映画「男はつらいよ」の寅さんの町。参道の草だんごが名物です。"], [0, 0.8302, "国立歴史民俗博物館", "千葉県", 35.7225, 140.2219, "🏺", "日本の歴史と暮らしを、大昔から今まで見られる国立の博物館です。"], [1, 0.8321, "鉄道博物館", "埼玉県", 35.9218, 139.6176, "🚂", "本物の機関車や新幹線がずらりと並ぶ、鉄道の博物館です。"], [2, 0.1648, "岩槻 人形の町", "埼玉県", 35.9495, 139.6935, "🎎", "岩槻は江戸時代から続く、ひな人形づくりの町です。"], [3, 0.1779, "笠間稲荷神社", "茨城県", 36.3855, 140.2588, "🦊", "日本三大稲荷の一つともいわれる神社。秋の菊まつりが有名です。"], [3, 0.7101, "大谷資料館", "栃木県", 36.6013, 139.8253, "🪨", "大谷石を掘り出したあとの、地下の大きな空間。夏でもひんやりしています。"], [5, 0.4913, "結城 紬の町", "茨城県", 36.3053, 139.8766, "🧵", "結城紬（ゆうきつむぎ）は、ユネスコの無形文化遺産に登録された絹織物です。"], [5, 0.5624, "宇都宮の餃子像", "栃木県", 36.5592, 139.8985, "🥟", "宇都宮駅前には、ギョーザの皮に包まれたビーナスの石像があります。"], [5, 0.9122, "大内宿", "福島県", 37.3333, 139.8611, "🏘️", "かやぶき屋根の家が並ぶ宿場町。ねぎ1本で食べる「ねぎそば」が名物です。"], [6, 0.1191, "野口英世記念館", "福島県", 37.5622, 140.0975, "🩺", "野口英世が生まれた家が、そのまま残されています。"], [6, 0.1451, "猪苗代湖", "福島県", 37.48, 140.1, "🦢", "日本で4番目に大きな湖。冬には白鳥がやってきます。"], [7, 0.2643, "瑞鳳殿", "宮城県", 38.2522, 140.8822, "⚜️", "伊達政宗がねむる霊屋（おたまや）。きらびやかな色が目をひきます。"], [8, 0.8976, "厳美渓の空飛ぶだんご", "岩手県", 38.9508, 141.0446, "🍡", "かごにお金を入れて板をたたくと、だんごが綱をつたって空から届きます。"], [9, 0.3433, "盛岡の石割桜", "岩手県", 39.7036, 141.1509, "🌸", "大きな岩を割って生えている桜。毎年春に花を咲かせます。"], [9, 0.3452, "小岩井農場", "岩手県", 39.7553, 141.0003, "🐄", "明治時代にできた、とても広い民間の農場です。"], [10, 0.1032, "奥入瀬渓流", "青森県", 40.57, 140.95, "🍃", "十和田湖から流れ出る渓流。苔むした岩と滝が続きます。"], [10, 0.3516, "恐山", "青森県", 41.3275, 141.0897, "🙏", "日本三大霊場の一つといわれる山。硫黄のにおいがただよいます。"], [10, 0.4184, "大間崎", "青森県", 41.5434, 140.9122, "🐟", "本州のいちばん北の端。マグロの町として知られます。"], [10, 0.4998, "五稜郭", "北海道", 41.7969, 140.7569, "⭐", "上から見ると星の形をした、西洋式の城のあとです。"], [10, 0.5441, "大沼公園", "北海道", 41.98, 140.67, "🛶", "駒ヶ岳を背に、湖に小さな島がたくさん浮かぶ景色です。"], [10, 0.6458, "八雲 木彫りの熊", "北海道", 42.255, 140.27, "🐻", "八雲町は、木彫りの熊の発祥の地といわれます。"], [10, 0.7087, "長万部のかにめし", "北海道", 42.515, 140.374, "🦀", "かにめしの駅弁で知られる町です。"], [10, 0.7892, "昭和新山", "北海道", 42.5433, 140.8642, "🌋", "昭和の時代に、畑がもり上がってできた山。郵便局長さんが観察を記録しました。"], [10, 0.817, "洞爺湖", "北海道", 42.6, 140.85, "🏞️", "真ん中に島が浮かぶ、まるい形の湖です。"], [10, 0.8638, "羊蹄山", "北海道", 42.8267, 140.8114, "🗻", "形が富士山に似ていて「蝦夷富士」と呼ばれる山です。"], [12, 0.3243, "象潟", "秋田県", 39.2153, 139.9026, "🏝️", "松尾芭蕉も訪れた景勝地。昔は海の島々でしたが、地震で陸になりました。"], [12, 0.4292, "山居倉庫", "山形県", 38.9126, 139.8378, "🌾", "明治時代に建てられた米の倉庫。ケヤキ並木が日よけになっています。"], [13, 0.9796, "小布施", "長野県", 36.6975, 138.3178, "🌰", "栗と葛飾北斎で知られる町。栗のお菓子が名物です。"], [15, 0.8223, "高岡大仏", "富山県", 36.7466, 137.0167, "🙏", "高岡の銅器づくりの技でつくられた、銅の大仏さまです。"], [16, 0.646, "東尋坊", "福井県", 36.2376, 136.1253, "🌊", "海に面した岩の柱が、ずらりと並ぶがけです。"], [16, 0.8598, "永平寺", "福井県", 36.0556, 136.3553, "🧘", "曹洞宗の大本山。いまも、お坊さんたちが修行をしています。"], [17, 0.8343, "余部鉄橋", "兵庫県", 35.6542, 134.5578, "🌁", "海辺の谷にかかる高い鉄道橋。昔の橋の一部が展望台になっています。"], [18, 0.6957, "水木しげるロード", "鳥取県", 35.5446, 133.2316, "👻", "妖怪のブロンズ像が、170体以上並ぶ通りです。"], [18, 0.7014, "足立美術館", "島根県", 35.38, 133.1936, "🖼️", "海外の専門誌で、庭園日本一に何年も続けて選ばれている美術館です。"], [19, 0.1231, "石見銀山", "島根県", 35.1069, 132.4378, "⛏️", "かつて世界の銀の多くを産んだといわれる銀山。世界遺産です。"], [19, 0.4957, "錦帯橋", "山口県", 34.1675, 132.1781, "🌉", "5つのアーチが連なる、木でできた橋です。"], [19, 0.7993, "宇佐神宮", "大分県", 33.5267, 131.3747, "⛩️", "全国に4万あまりある八幡さまの、総本宮です。"], [20, 0.1982, "小倉城", "福岡県", 33.8847, 130.8742, "🏯", "宮本武蔵と佐々木小次郎の決闘の舞台、巌流島も近い城下町です。"], [22, 0.3795, "武雄温泉 楼門", "佐賀県", 33.195, 130.0138, "🏮", "竜宮城のような朱色の門。東京駅をつくった辰野金吾の設計です。"], [23, 0.647, "雲仙地獄", "長崎県", 32.7372, 130.2614, "♨️", "白い湯けむりがもくもく上がる、雲仙温泉の地獄めぐりです。"], [24, 0.4138, "人吉 青井阿蘇神社", "熊本県", 32.2133, 130.76, "⛩️", "かやぶき屋根の社殿が、国宝に指定されている神社です。"], [25, 0.5215, "奄美のマングローブ", "鹿児島県", 28.25, 129.4, "🌴", "カヌーで、マングローブの林の中を進むことができます。"], [25, 0.8071, "百合ヶ浜", "鹿児島県", 27.03, 128.45, "🏖️", "与論島の沖。潮が引いたときだけ、海の真ん中に白い砂浜が現れます。"], [25, 0.8908, "美ら海水族館", "沖縄県", 26.694, 127.878, "🐋", "ジンベエザメが泳ぐ、大きな水槽で知られる水族館です。"], [26, 0.0396, "万座毛", "沖縄県", 26.505, 127.85, "🐘", "象の鼻のような形をした、海辺の岩のがけです。"], [30, 0.0723, "砥部焼の里", "愛媛県", 33.74, 132.79, "🍶", "白い地に藍色の絵が入った、ぽってりとした焼き物の町です。"], [30, 0.659, "仁淀川", "高知県", 33.54, 133.2, "💧", "「仁淀ブルー」と呼ばれる、すき通った青い川です。"], [31, 0.0424, "はりまや橋", "高知県", 33.5606, 133.5428, "🌉", "よさこい節に歌われた、高知の町なかの小さな橋です。"], [31, 0.3597, "大歩危", "徳島県", 33.8517, 133.78, "🛶", "吉野川がけずった、美しい渓谷。遊覧船で川下りができます。"], [31, 0.4135, "祖谷のかずら橋", "徳島県", 33.876, 133.835, "🌿", "シラクチカズラというつるで編んだ、ゆれる吊り橋です。"], [31, 0.7, "脇町 うだつの町並み", "徳島県", 34.068, 134.15, "🏠", "「うだつが上がらない」の、うだつ（防火の壁）が並ぶ町並みです。"], [31, 0.9814, "大塚国際美術館", "徳島県", 34.2256, 134.6013, "🖼️", "世界の名画を、焼き物の板で原寸大に再現した美術館です。"], [32, 0.9962, "善通寺", "香川県", 34.2246, 133.7738, "🙏", "弘法大師（空海）が生まれた地にある、大きなお寺です。"], [33, 0.262, "瀬戸大橋", "香川県", 34.3678, 133.8217, "🌉", "本州と四国を結ぶ、鉄道と道路の2階建ての橋です。"], [33, 0.3689, "栗林公園", "香川県", 34.3298, 134.0446, "🌲", "松の手入れが見事な、国の特別名勝の庭園です。"], [33, 0.4362, "屋島", "香川県", 34.358, 134.103, "⛰️", "源平の合戦の舞台。屋根のような形をした台地です。"], [35, 0.4368, "明石の子午線", "兵庫県", 34.6496, 134.9931, "🕛", "日本の時刻の基準、東経135度の線が通る町です。"], [38, 0.6311, "宇治 平等院", "京都府", 34.8893, 135.8077, "🪙", "10円玉に描かれているお寺。鳳凰堂の姿が池に映ります。"], [40, 0.5453, "関宿", "三重県", 34.853, 136.392, "🏮", "東海道の宿場町の家並みが、約1.8kmにわたって残っています。"], [43, 0.4507, "浜名湖", "静岡県", 34.75, 137.6, "🐟", "うなぎの養殖で知られる湖です。"], [44, 0.593, "白糸の滝", "静岡県", 35.3125, 138.5878, "💧", "富士山の雪どけ水が、岩のすき間から絹糸のように流れ出る滝です。"]];const YK=()=>KEY+"-yori";
+const YORI=[[0, 0, "柴又帝釈天", "東京都", 35.7585, 139.8775, "🍡", "映画「男はつらいよ」の寅さんの町。参道の草だんごが名物です。"], [0, 0, "国立歴史民俗博物館", "千葉県", 35.7225, 140.2219, "🏺", "日本の歴史と暮らしを、大昔から今まで見られる国立の博物館です。"], [0, 0, "鉄道博物館", "埼玉県", 35.9218, 139.6176, "🚂", "本物の機関車や新幹線がずらりと並ぶ、鉄道の博物館です。"], [0, 0, "岩槻 人形の町", "埼玉県", 35.9495, 139.6935, "🎎", "岩槻は江戸時代から続く、ひな人形づくりの町です。"], [0, 0, "笠間稲荷神社", "茨城県", 36.3855, 140.2588, "🦊", "日本三大稲荷の一つともいわれる神社。秋の菊まつりが有名です。"], [0, 0, "結城 紬の町", "茨城県", 36.3053, 139.8766, "🧵", "結城紬（ゆうきつむぎ）は、ユネスコの無形文化遺産に登録された絹織物です。"], [0, 0, "宇都宮の餃子像", "栃木県", 36.5592, 139.8985, "🥟", "宇都宮駅前には、ギョーザの皮に包まれたビーナスの石像があります。"], [0, 0, "大谷資料館", "栃木県", 36.6013, 139.8253, "🪨", "大谷石を掘り出したあとの、地下の大きな空間。夏でもひんやりしています。"], [0, 0, "大内宿", "福島県", 37.3333, 139.8611, "🏘️", "かやぶき屋根の家が並ぶ宿場町。ねぎ1本で食べる「ねぎそば」が名物です。"], [0, 0, "猪苗代湖", "福島県", 37.48, 140.1, "🦢", "日本で4番目に大きな湖。冬には白鳥がやってきます。"], [0, 0, "野口英世記念館", "福島県", 37.5622, 140.0975, "🩺", "野口英世が生まれた家が、そのまま残されています。"], [0, 0, "瑞鳳殿", "宮城県", 38.2522, 140.8822, "⚜️", "伊達政宗がねむる霊屋（おたまや）。きらびやかな色が目をひきます。"], [0, 0, "厳美渓の空飛ぶだんご", "岩手県", 38.9508, 141.0446, "🍡", "かごにお金を入れて板をたたくと、だんごが綱をつたって空から届きます。"], [0, 0, "盛岡の石割桜", "岩手県", 39.7036, 141.1509, "🌸", "大きな岩を割って生えている桜。毎年春に花を咲かせます。"], [0, 0, "小岩井農場", "岩手県", 39.7553, 141.0003, "🐄", "明治時代にできた、とても広い民間の農場です。"], [0, 0, "昭和新山", "北海道", 42.5433, 140.8642, "🌋", "昭和の時代に、畑がもり上がってできた山。郵便局長さんが観察を記録しました。"], [0, 0, "山居倉庫", "山形県", 38.9126, 139.8378, "🌾", "明治時代に建てられた米の倉庫。ケヤキ並木が日よけになっています。"], [0, 0, "象潟", "秋田県", 39.2153, 139.9026, "🏝️", "松尾芭蕉も訪れた景勝地。昔は海の島々でしたが、地震で陸になりました。"], [0, 0, "小布施", "長野県", 36.6975, 138.3178, "🌰", "栗と葛飾北斎で知られる町。栗のお菓子が名物です。"], [0, 0, "大王わさび農場", "長野県", 36.3386, 137.8936, "🌱", "北アルプスの湧き水で育つ、日本でも有数の大きなわさび農場です。"], [0, 0, "高岡大仏", "富山県", 36.7466, 137.0167, "🙏", "高岡の銅器づくりの技でつくられた、銅の大仏さまです。"], [0, 0, "永平寺", "福井県", 36.0556, 136.3553, "🧘", "曹洞宗の大本山。いまも、お坊さんたちが修行をしています。"], [0, 0, "東尋坊", "福井県", 36.2376, 136.1253, "🌊", "海に面した岩の柱が、ずらりと並ぶがけです。"], [0, 0, "余部鉄橋", "兵庫県", 35.6542, 134.5578, "🌁", "海辺の谷にかかる高い鉄道橋。昔の橋の一部が展望台になっています。"], [0, 0, "水木しげるロード", "鳥取県", 35.5446, 133.2316, "👻", "妖怪のブロンズ像が、170体以上並ぶ通りです。"], [0, 0, "足立美術館", "島根県", 35.38, 133.1936, "🖼️", "海外の専門誌で、庭園日本一に何年も続けて選ばれている美術館です。"], [0, 0, "石見銀山", "島根県", 35.1069, 132.4378, "⛏️", "かつて世界の銀の多くを産んだといわれる銀山。世界遺産です。"], [0, 0, "小倉城", "福岡県", 33.8847, 130.8742, "🏯", "宮本武蔵と佐々木小次郎の決闘の舞台、巌流島も近い城下町です。"], [0, 0, "武雄温泉 楼門", "佐賀県", 33.195, 130.0138, "🏮", "竜宮城のような朱色の門。東京駅をつくった辰野金吾の設計です。"], [0, 0, "雲仙地獄", "長崎県", 32.7372, 130.2614, "♨️", "白い湯けむりがもくもく上がる、雲仙温泉の地獄めぐりです。"], [0, 0, "人吉 青井阿蘇神社", "熊本県", 32.2133, 130.76, "⛩️", "かやぶき屋根の社殿が、国宝に指定されている神社です。"], [0, 0, "宇佐神宮", "大分県", 33.5267, 131.3747, "⛩️", "全国に4万あまりある八幡さまの、総本宮です。"], [0, 0, "錦帯橋", "山口県", 34.1675, 132.1781, "🌉", "5つのアーチが連なる、木でできた橋です。"], [0, 0, "大歩危", "徳島県", 33.8517, 133.78, "🛶", "吉野川がけずった、美しい渓谷。遊覧船で川下りができます。"], [0, 0, "瀬戸大橋", "香川県", 34.3678, 133.8217, "🌉", "本州と四国を結ぶ、鉄道と道路の2階建ての橋です。"], [0, 0, "明石の子午線", "兵庫県", 34.6496, 134.9931, "🕛", "日本の時刻の基準、東経135度の線が通る町です。"], [0, 0, "宇治 平等院", "京都府", 34.8893, 135.8077, "🪙", "10円玉に描かれているお寺。鳳凰堂の姿が池に映ります。"], [0, 0, "関宿", "三重県", 34.853, 136.392, "🏮", "東海道の宿場町の家並みが、約1.8kmにわたって残っています。"], [0, 0, "浜名湖", "静岡県", 34.75, 137.6, "🐟", "うなぎの養殖で知られる湖です。"], [0, 0, "白糸の滝", "静岡県", 35.3125, 138.5878, "💧", "富士山の雪どけ水が、岩のすき間から絹糸のように流れ出る滝です。"], [0, 0, "大涌谷", "神奈川県", 35.2433, 139.02, "🥚", "名物の黒たまごは、1つ食べると7年長生きするといわれています。"], [0, 0, "鎌倉大仏", "神奈川県", 35.3167, 139.5357, "🙏", "鎌倉時代からいる、高さ約11mの大仏さまです。"], [0, 0, "恐山", "青森県", 41.3275, 141.0897, "🙏", "日本三大霊場の一つといわれる山。硫黄のにおいがただよいます。"], [0, 0, "大間崎", "青森県", 41.5434, 140.9122, "🐟", "本州のいちばん北の端。マグロの町として知られます。"], [0, 0, "五稜郭", "北海道", 41.7969, 140.7569, "⭐", "上から見ると星の形をした、西洋式の城のあとです。"], [0, 0, "大沼公園", "北海道", 41.98, 140.67, "🛶", "駒ヶ岳を背に、湖に小さな島がたくさん浮かぶ景色です。"], [0, 0, "奥入瀬渓流", "青森県", 40.57, 140.95, "🍃", "十和田湖から流れ出る渓流。苔むした岩と滝が続きます。"], [0, 0, "奄美のマングローブ", "鹿児島県", 28.25, 129.4, "🌴", "カヌーで、マングローブの林の中を進むことができます。"], [0, 0, "百合ヶ浜", "鹿児島県", 27.03, 128.45, "🏖️", "与論島の沖。潮が引いたときだけ、海の真ん中に白い砂浜が現れます。"], [0, 0, "美ら海水族館", "沖縄県", 26.694, 127.878, "🐋", "ジンベエザメが泳ぐ、大きな水槽で知られる水族館です。"], [0, 0, "万座毛", "沖縄県", 26.505, 127.85, "🐘", "象の鼻のような形をした、海辺の岩のがけです。"], [0, 0, "砥部焼の里", "愛媛県", 33.74, 132.79, "🍶", "白い地に藍色の絵が入った、ぽってりとした焼き物の町です。"], [0, 0, "仁淀川", "高知県", 33.54, 133.2, "💧", "「仁淀ブルー」と呼ばれる、すき通った青い川です。"], [0, 0, "はりまや橋", "高知県", 33.5606, 133.5428, "🌉", "よさこい節に歌われた、高知の町なかの小さな橋です。"], [0, 0, "祖谷のかずら橋", "徳島県", 33.876, 133.835, "🌿", "シラクチカズラというつるで編んだ、ゆれる吊り橋です。"], [0, 0, "脇町 うだつの町並み", "徳島県", 34.068, 134.15, "🏠", "「うだつが上がらない」の、うだつ（防火の壁）が並ぶ町並みです。"], [0, 0, "大塚国際美術館", "徳島県", 34.2256, 134.6013, "🖼️", "世界の名画を、焼き物の板で原寸大に再現した美術館です。"], [0, 0, "善通寺", "香川県", 34.2246, 133.7738, "🙏", "弘法大師（空海）が生まれた地にある、大きなお寺です。"], [0, 0, "栗林公園", "香川県", 34.3298, 134.0446, "🌲", "松の手入れが見事な、国の特別名勝の庭園です。"], [0, 0, "屋島", "香川県", 34.358, 134.103, "⛰️", "源平の合戦の舞台。屋根のような形をした台地です。"], [0, 0, "羊蹄山", "北海道", 42.8267, 140.8114, "🗻", "形が富士山に似ていて「蝦夷富士」と呼ばれる山です。"], [0, 0, "八雲 木彫りの熊", "北海道", 42.255, 140.27, "🐻", "八雲町は、木彫りの熊の発祥の地といわれます。"], [0, 0, "長万部のかにめし", "北海道", 42.515, 140.374, "🦀", "かにめしの駅弁で知られる町です。"], [0, 0, "洞爺湖", "北海道", 42.6, 140.85, "🏞️", "真ん中に島が浮かぶ、まるい形の湖です。"]],YEE={};[[0, 0, 0.2289], [0, 1, 0.5308], [0, 46, 1.0], [0, 47, 0.0249], [0, 48, 0.1154], [0, 49, 0.0825], [0, 50, 0.0017], [0, 51, 0.0044], [0, 54, 0.5017], [0, 61, 0.6754], [1, 0, 0.8302], [1, 1, 0.0206], [1, 52, 0.0], [1, 53, 0.0126], [1, 54, 0.1092], [2, 1, 0.8321], [2, 2, 0.0913], [2, 47, 0.8016], [2, 55, 0.1073], [2, 56, 0.0], [2, 57, 0.0], [2, 58, 0.0], [2, 59, 0.0769], [3, 1, 0.8066], [3, 2, 0.1648], [3, 47, 0.7025], [3, 49, 0.2885], [3, 55, 0.1188], [4, 2, 0.8897], [4, 3, 0.1779], [4, 61, 0.0808], [5, 5, 0.4913], [5, 49, 0.5767], [5, 53, 0.5618], [6, 3, 0.6286], [6, 5, 0.5624], [6, 49, 0.7403], [6, 53, 0.7521], [6, 55, 0.7443], [7, 3, 0.7101], [7, 5, 0.5595], [7, 49, 0.7741], [7, 53, 0.7844], [7, 55, 0.7511], [7, 62, 0.1637], [7, 63, 0.0968], [7, 64, 0.0862], [8, 5, 0.9122], [8, 62, 0.8122], [8, 64, 0.4276], [9, 6, 0.1451], [9, 60, 0.9011], [9, 71, 0.1043], [10, 6, 0.1191], [10, 60, 0.9103], [10, 70, 0.225], [10, 71, 0.0857], [11, 6, 0.8902], [11, 7, 0.2643], [11, 71, 0.6059], [11, 75, 0.0244], [11, 77, 0.0915], [11, 79, 0.0929], [11, 82, 0.135], [12, 8, 0.8976], [12, 9, 0.0003], [12, 71, 0.94], [12, 73, 0.9541], [12, 74, 0.2557], [12, 82, 0.0055], [12, 83, 0.0003], [13, 9, 0.3433], [13, 74, 0.5081], [14, 9, 0.3452], [14, 74, 0.5095], [15, 10, 0.7892], [15, 11, 0.1682], [16, 12, 0.4292], [16, 78, 0.3193], [16, 80, 0.4155], [17, 12, 0.3243], [17, 78, 0.4288], [17, 80, 0.5579], [18, 13, 0.9796], [18, 14, 0.0], [18, 65, 0.9513], [18, 66, 0.2233], [18, 67, 0.8195], [18, 68, 0.3929], [18, 85, 0.0178], [18, 86, 0.0], [19, 88, 0.1595], [20, 15, 0.8223], [20, 85, 0.8102], [20, 87, 0.5834], [21, 16, 0.8598], [21, 17, 0.0422], [21, 87, 0.958], [21, 89, 0.3981], [21, 90, 0.3338], [21, 91, 0.0888], [21, 92, 0.2451], [21, 93, 0.0651], [22, 16, 0.646], [22, 87, 0.894], [22, 89, 0.3091], [22, 90, 0.2592], [23, 17, 0.8343], [24, 18, 0.6957], [25, 18, 0.7014], [26, 19, 0.1231], [26, 98, 0.2819], [26, 99, 0.2101], [27, 19, 0.9618], [27, 20, 0.1982], [27, 102, 0.1488], [27, 103, 0.1185], [27, 104, 0.1343], [27, 105, 0.0671], [28, 22, 0.3795], [28, 106, 0.5156], [28, 114, 0.1798], [28, 115, 0.0571], [29, 23, 0.647], [29, 116, 0.2368], [29, 117, 0.3004], [30, 24, 0.4138], [30, 110, 0.5809], [30, 111, 0.1527], [30, 112, 0.5948], [30, 114, 0.6793], [30, 115, 0.2159], [30, 116, 0.6178], [30, 118, 0.084], [30, 119, 0.4233], [31, 19, 0.7993], [31, 104, 0.7165], [31, 105, 0.352], [32, 19, 0.4957], [32, 28, 0.8501], [32, 105, 0.8836], [33, 31, 0.3597], [33, 129, 0.3114], [34, 33, 0.262], [34, 100, 0.9149], [35, 35, 0.4368], [35, 132, 0.5337], [35, 133, 0.3541], [35, 135, 0.2623], [36, 38, 0.6311], [36, 39, 0.09], [36, 136, 0.9212], [36, 138, 0.7941], [36, 139, 0.3818], [36, 140, 0.8582], [36, 142, 0.2585], [36, 144, 0.0446], [36, 145, 0.0476], [36, 146, 0.0454], [37, 40, 0.5453], [37, 144, 0.6352], [38, 43, 0.4507], [39, 44, 0.593], [39, 50, 0.7889], [39, 57, 0.797], [39, 150, 0.2453], [40, 50, 0.5501], [40, 57, 0.5674], [40, 150, 0.5228], [41, 150, 0.9018], [42, 10, 0.3516], [42, 11, 0.5171], [43, 10, 0.4184], [43, 11, 0.4638], [44, 10, 0.4998], [44, 11, 0.3989], [45, 10, 0.5441], [45, 11, 0.3636], [46, 10, 0.1032], [46, 11, 0.7151], [47, 25, 0.5215], [47, 26, 0.4106], [47, 111, 0.6305], [47, 115, 0.6581], [47, 118, 0.6006], [48, 25, 0.8071], [48, 26, 0.1656], [48, 111, 0.851], [48, 115, 0.8622], [48, 118, 0.839], [49, 25, 0.8908], [49, 26, 0.0938], [49, 111, 0.9157], [49, 115, 0.9219], [49, 118, 0.9088], [50, 25, 0.954], [50, 26, 0.0396], [50, 111, 0.9645], [50, 115, 0.9672], [50, 118, 0.9616], [51, 29, 1.0], [51, 30, 0.0723], [51, 99, 1.0], [51, 123, 1.0], [51, 124, 0.4454], [51, 125, 0.4517], [51, 126, 0.0614], [51, 127, 0.0], [52, 30, 0.659], [52, 124, 0.7961], [53, 30, 0.9951], [53, 31, 0.0424], [53, 124, 0.9971], [53, 128, 0.0768], [53, 129, 0.0367], [54, 31, 0.4135], [54, 129, 0.3579], [55, 31, 0.7], [56, 31, 0.9814], [56, 32, 0.0314], [56, 94, 0.9867], [56, 130, 0.0238], [56, 131, 0.0182], [56, 132, 0.0], [56, 133, 0.0], [57, 32, 0.9962], [57, 33, 0.0043], [57, 100, 0.9986], [57, 125, 0.9981], [57, 126, 0.9968], [57, 128, 0.9968], [57, 129, 0.6009], [57, 134, 0.0029], [58, 32, 0.709], [58, 33, 0.3689], [58, 94, 0.7056], [58, 100, 0.8798], [58, 129, 0.7298], [58, 130, 0.5725], [58, 131, 0.4229], [58, 134, 0.2348], [59, 32, 0.6835], [59, 33, 0.4362], [59, 94, 0.7141], [59, 100, 0.8581], [59, 129, 0.7686], [59, 130, 0.6249], [59, 131, 0.4411], [59, 134, 0.267], [60, 10, 0.8638], [60, 11, 0.1088], [61, 10, 0.6458], [61, 11, 0.2825], [62, 10, 0.7087], [62, 11, 0.2324], [63, 10, 0.817], [63, 11, 0.1461]].forEach(([yi,ei,f])=>(YEE[ei]=YEE[ei]||[]).push([yi,f]));let YJ=[];const YK=()=>KEY+"-yori";
 function yoGet(){try{return JSON.parse(localStorage.getItem(YK()))||{f:[],last:null}}catch(e){return{f:[],last:null}}}
-function yoKm(y){const i=(y[0]-OFF+N)%N;return CUM[i]+y[1]*SEG[i]}   // 出発地から何kmの所か
-function yoXY(y){const g=LEG[y[0]],L=g.c[g.c.length-1]*y[1];let k=1;while(k<g.c.length-1&&g.c[k]<L)k++;
-  const u=(g.c[k]-g.c[k-1])?(L-g.c[k-1])/(g.c[k]-g.c[k-1]):0;return[g.p[k-1][0]+(g.p[k][0]-g.p[k-1][0])*u,g.p[k-1][1]+(g.p[k][1]-g.p[k-1][1])*u]}
+function yoBuild(){YJ=[];JL.forEach((L,k)=>L.segs.forEach(sg=>(YEE[sg.e]||[]).forEach(([yi,f])=>YJ.push({km:JC[k]+sg.k0+(sg.fw?f:1-f)*GE[sg.e].km,y:YORI[yi]}))))}   // 道すじの何km目に寄り道スポットがあるか
+function yoXY(y){return[mx(y[5]),my(y[4])]}
 function yoSync(){const o=yoGet(),tt=trip();
   if(o.last===null||tt<o.last){if(tt===0)o.f=[];o.last=tt;localStorage.setItem(YK(),JSON.stringify(o));return}
   if(tt===o.last)return;const nw=[];
-  YORI.forEach(y=>{const x=yoKm(y);if(Math.floor((tt-x)/LOOP)>Math.floor((o.last-x)/LOOP)&&!o.f.includes(y[2]))nw.push(y)});
+  YJ.forEach(q=>{if(q.km>o.last&&q.km<=tt&&!o.f.includes(q.y[2])&&!nw.includes(q.y))nw.push(q.y)});
   o.last=tt;nw.forEach(y=>o.f.push(y[2]));localStorage.setItem(YK(),JSON.stringify(o));
   if(nw.length&&$("tour").classList.contains("hide")){const y=nw[nw.length-1],e=$("cTip");e.dataset.k="y";e.dataset.a="";
     $("cTipH").textContent="🔍 寄り道スポットを見つけました！";$("cTipQ").textContent=y[6]+" "+y[2]+"（"+y[3]+"）";$("cTipB").classList.add("hide");
@@ -519,7 +539,7 @@ function yoDraw(){const o=yoGet();$("yoCnt").textContent=o.f.length;$("yoAll").t
 // 名所の豆知識（正本は tools/mame.json）
 const MAME={"日本橋": "橋のまん中に「日本国道路元標」がうめこまれていて、国道の距離はここから測ります。今の石の橋は1911年（明治44年）にできました。", "成田山新勝寺": "平安時代の940年に開かれた、千年以上の歴史をもつお寺です。初詣には、全国でも指おりの人が訪れます。", "川越 蔵造りの町並み": "町のシンボル「時の鐘」は、江戸時代から時を知らせてきた鐘。今も1日4回（6時・12時・15時・18時）鳴ります。", "偕楽園": "水戸藩主・徳川斉昭が造った庭園で、「民と偕（とも）に楽しむ」が名前の由来。約100品種・3,000本の梅が咲きます。", "日光東照宮": "徳川家康をまつる神社です。陽明門は、一日中見ていても飽きないことから「日暮（ひぐらし）の門」とも呼ばれます。", "草津温泉": "自然に湧き出るお湯の量は日本一といわれます。熱いお湯を長い板でかきまぜてさます「湯もみ」も名物です。", "鶴ヶ城": "幕末の戊辰戦争で、約1か月の籠城に耐えたお城です。天守の赤い瓦は、2011年に江戸時代の姿に戻されました。", "松島": "260あまりの島が浮かびます。日本三景のあと2つは、京都の天橋立と、広島の宮島です。", "蔵王の樹氷": "「アオモリトドマツ」という木に、雪と氷がはりついてできます。見ごろは1月から2月です。", "中尊寺金色堂": "1124年に、奥州藤原氏の藤原清衡が建てたお堂です。中には藤原氏4代のなきがらが眠っています。", "弘前城": "約50種・2,600本の桜があります。2015年には石垣を直すため、天守をそのまま約70m動かす「曳屋（ひきや）」が行われました。", "札幌市時計台": "もとは札幌農学校の演武場（体育館）です。塔の時計は1881年から、今も時を刻み続けています。", "男鹿のなまはげ": "「泣ぐ子はいねがー」と家々をまわる行事です。2018年に「来訪神」のひとつとして、ユネスコ無形文化遺産になりました。", "萬代橋": "今の橋は1929年にできた3代目で、国の重要文化財です。新潟県は、お米の収穫量が全国一の年が多い米どころです。", "善光寺": "宗派を問わず、だれでもお参りできるお寺です。まっ暗な床下の通路を歩き、極楽の錠前にふれる「お戒壇めぐり」があります。", "黒部ダム": "高さ186mは日本一です。1963年に、7年の難工事のすえに完成しました。映画「黒部の太陽」の舞台です。", "兼六園": "広さ・静けさ・人の技・古さ・水・ながめの6つを兼ね備えることから「兼六園」。毎年11月1日から雪吊りが始まります。", "恐竜博物館": "国内で見つかった恐竜の化石の多くが、福井県から出ています。「フクイラプトル」など、名前に福井がつく恐竜もいます。", "鳥取砂丘": "中国山地の砂が、川と海の風に運ばれてできました。「馬の背」と呼ばれる砂の丘は、高さが約47mあります。", "出雲大社": "旧暦の10月には全国の神さまが集まるので、出雲では「神無月」ではなく「神在月（かみありづき）」と呼びます。お参りは「二礼・四拍手・一礼」です。", "関門海峡": "下関では、ふぐを縁起よく「ふく（福）」と呼びます。海の下には、歩いて九州へ渡れるトンネル（約780m）があります。", "太宰府天満宮": "学問の神さま・菅原道真をまつります。本殿の前の梅は、道真をしたって京都から一晩で飛んできたという「飛梅（とびうめ）」です。", "吉野ヶ里遺跡": "弥生時代の、日本最大級の「環濠集落」（まわりを堀で囲んだむら）のあとです。", "大浦天主堂": "1865年にできた、今残っている日本でいちばん古い教会です。国宝に指定されています。", "熊本城": "1607年ごろ、加藤清正が築いたお城です。2016年の熊本地震で大きな被害を受け、天守は2021年に復旧しました。", "桜島": "もとは名前のとおり島でしたが、1914年の大噴火の溶岩で、大隅半島と陸続きになりました。桜島大根は世界一大きい大根です。", "首里城": "正面の「守礼門」は、二千円札の絵がらです。2000年に、琉球王国のグスクとして世界遺産になりました。", "青島": "まわりの「鬼の洗濯板」は、長い年月をかけて波に削られた岩です。島の亜熱帯の植物は、国の特別天然記念物です。", "別府温泉": "源泉の数も、お湯の湧き出る量も日本一です。「地獄めぐり」では、色や形のちがう7つの地獄を見てまわります。", "厳島神社": "海に立つ大鳥居は、高さ約16m。海の底に埋めずに、自分の重さで立っています。1996年に世界遺産になりました。", "道後温泉": "日本書紀にも登場する古い温泉です。夏目漱石の小説『坊っちゃん』にも出てきます。本館は国の重要文化財です。", "桂浜": "坂本龍馬の大きな像が、太平洋を見つめて立っています。民謡「よさこい節」で「月の名所は桂浜」と歌われます。", "鳴門の渦潮": "大きいものは直径20mにもなり、世界三大潮流のひとつです。春と秋の大潮のころが見ごろです。", "金刀比羅宮": "本宮までの石段は785段。いちばん奥の奥社までは1,368段あります。海の神さまとして、船乗りにあつく信仰されてきました。", "岡山後楽園": "岡山藩主・池田綱政が、1700年に完成させた庭園です。園内では、丹頂鶴も飼われています。", "姫路城": "1993年、奈良の法隆寺とともに、日本ではじめての世界遺産になりました。白い壁から「白鷺城（しらさぎじょう）」と呼ばれます。", "大阪城・道頓堀": "道頓堀は、江戸時代のはじめに安井道頓らが開いた堀（運河）です。大阪城は、豊臣秀吉が1583年に築きはじめました。", "高野山": "816年に、弘法大師・空海が開きました。奥之院までの約2kmの参道には、約20万基のお墓や供養塔が並びます。", "東大寺・奈良公園": "大仏さまの高さは約15m。奈良公園の鹿は国の天然記念物で、約1,300頭がくらしています。", "清水寺": "「清水の舞台」は、釘を使わずに木を組んで作られています。高さは約13m、4階建てのビルほどです。", "琵琶湖": "広さは滋賀県の約6分の1。約400万年前からある、世界でも指おりの古い湖です。", "伊勢神宮": "正式な名前は「神宮」です。20年に一度、社殿を新しく建て替える「式年遷宮」が、約1300年続いています。", "長良川の鵜飼": "1300年以上の歴史があります。鵜をあやつる鵜匠は、宮内庁の職員（宮内庁式部職鵜匠）です。", "名古屋城": "屋根の金のしゃちほこは、北がオス、南がメスの一対です。今の天守は、1959年に再建されました。", "三保の松原と富士山": "天女が羽衣を松にかけたという「羽衣伝説」の地です。2013年に、富士山の一部として世界文化遺産になりました。", "河口湖": "富士五湖のひとつで、風のない日は湖に富士山がうつる「逆さ富士」が見られます。山梨県は、ぶどうと桃の生産量が日本一です。", "横浜みなとみらい": "ランドマークタワーは高さ296m。1993年にできたときは、日本でいちばん高いビルでした。中華街は日本最大級です。"};
 const mame=s=>MAME[s[0]]?'<div class="mame"><small>💡 豆知識</small>'+esc(MAME[s[0]])+'</div>':"";
-const VER="1.12.0",VDAY="2026年12月18日"; // 公開のたびに publish.py が上げる。手で直さない
+const VER="1.13.0",VDAY="2026年12月18日"; // 公開のたびに publish.py が上げる。手で直さない
 const STN=47; // スタンプの絵がある数（先頭から）。残りは絵文字で出す
 const stI=x=>{const i=S0.indexOf(x);return i>=0&&i<STN?'<img class="sti" src="img/st-'+i+'.png" alt="">':x[4]};
 const LAND=[
@@ -555,7 +575,35 @@ const RANK=[[0,"かけだし旅人"],[5000,"のんびり旅人"],[30000,"健脚�
 let runs=[];
 try{runs=JSON.parse(localStorage.getItem(KEY)||"[]")}catch(e){runs=[]}
 function save(){localStorage.setItem(KEY,JSON.stringify(runs))}
-let startIdx=parseInt(localStorage.getItem(SKEY));build(isNaN(startIdx)?0:startIdx);
+let startIdx=parseInt(localStorage.getItem(SKEY));build(0);
+// サイコロ式の旅（1.13.0〜）。名所どうしの道は graph.js、たどった道すじは KEY-jr = {st:出発, seq:[{to,path,km}], roll:{d,opts}}
+const decG=str=>{let i=0,a=0,b=0;const p=[];const nx=()=>{let r=0,k=0,c;do{c=str.charCodeAt(i++)-63;r|=(c&31)<<k;k+=5}while(c>=32);return r&1?~(r>>1):r>>1};
+  while(i<str.length){a+=nx();b+=nx();p.push([mx(b/1e4),my(a/1e4)])}return p};
+function geo(p){const c=[0];let x0=9,y0=9,x1=0,y1=0;p.forEach((q,k)=>{if(k)c.push(c[k-1]+Math.hypot(q[0]-p[k-1][0],q[1]-p[k-1][1]));
+  x0=Math.min(x0,q[0]);x1=Math.max(x1,q[0]);y0=Math.min(y0,q[1]);y1=Math.max(y1,q[1])});return{p,c,box:[x0,y0,x1,y1]}}
+const GE=GRAPH.map(e=>({a:e[0],b:e[1],km:e[2],p:decG(e[3])})),ADJ=S0.map(()=>[]),EIX=new Map();
+GE.forEach((e,k)=>{ADJ[e.a].push({e:k,to:e.b});ADJ[e.b].push({e:k,to:e.a});
+  [e.a+"-"+e.b,e.b+"-"+e.a].forEach(key=>{const o=EIX.get(key);if(o===undefined||GE[o].km>e.km)EIX.set(key,k)})});
+const JRK=KEY+"-jr";let JR={st:0,seq:[]},ORD=[0],JL=[],JC=[0];
+function legOf(path){let p=[],km=0;const segs=[];for(let k=1;k<path.length;k++){const ei=EIX.get(path[k-1]+"-"+path[k]),e=GE[ei],fw=e.a===path[k-1],q=fw?e.p:e.p.slice().reverse();
+    segs.push({e:ei,fw,k0:km});km+=e.km;p=p.length?p.concat(q.slice(1)):q.slice()}return Object.assign(geo(p),{segs})}
+function jrBuild(){ORD=[JR.st];JL=[];JC=[0];JR.seq.forEach(s=>{JL.push(legOf(s.path));JC.push(JC[JC.length-1]+s.km);ORD.push(s.to)});yoBuild()}
+function jrSave(){localStorage.setItem(JRK,JSON.stringify(JR));jrBuild()}
+function jrInit(){let j=null;try{j=JSON.parse(localStorage.getItem(JRK))}catch(e){}
+  if(j&&Array.isArray(j.seq))JR=j;
+  else{JR={st:isNaN(startIdx)?0:startIdx,seq:[]};
+    if(!isNaN(startIdx)){let d=trip(),i=startIdx;while(d>=ROUTE_KM[i]){d-=ROUTE_KM[i];const k=(i+1)%N;JR.seq.push({to:k,path:[i,k],km:ROUTE_KM[i]});i=k} // 前の版（決まった順路）の続きを引きつぐ
+      localStorage.setItem(JRK,JSON.stringify(JR))}}
+  jrBuild()}
+function visAt(a){let v=new Set([ORD[0]]),lap=0;for(let k=1;k<=a&&k<ORD.length;k++){v.add(ORD[k]);if(v.size>=N){lap++;v=new Set([ORD[k]])}}return{v,lap}}
+// 近くの「まだ行っていない名所」を道のりの近い順に6つまで（行ったことのある名所は通ってよい）
+function cands(){const a=ORD.length-1,cur=ORD[a],v=visAt(a).v,D=new Map([[cur,0]]),P=new Map(),done=new Set(),out=[];
+  for(;;){let u=-1,du=1e18;D.forEach((d,n)=>{if(!done.has(n)&&d<du){du=d;u=n}});if(u<0||out.length>=6)break;done.add(u);
+    if(u!==cur&&!v.has(u)){out.push(u);continue}
+    ADJ[u].forEach(({e,to})=>{const nd=du+GE[e].km;if(nd<(D.get(to)??1e18)){D.set(to,nd);P.set(to,u)}})}
+  return out.map(n=>{const path=[n];let x=n;while(x!==cur){x=P.get(x);path.unshift(x)}return{to:n,path,km:Math.round(D.get(n)*10)/10}})}
+const PIP={1:[4],2:[0,8],3:[0,4,8],4:[0,2,6,8],5:[0,2,4,6,8],6:[0,2,3,5,6,8]};
+const dieH=n=>'<div class="die" aria-label="サイコロ '+n+'">'+[...Array(9)].map((_,k)=>'<i'+(PIP[n].includes(k)?' class="on"':'')+'></i>').join("")+'</div>';
 // コラーゲン100を飲んだ日（1日1回 +50pt、7日つづくごとに +100pt）
 const CKEY=KEY+"-c100";let drinks=[];
 try{drinks=JSON.parse(localStorage.getItem(CKEY)||"[]")}catch(e){drinks=[]}
@@ -573,16 +621,18 @@ function trip(){return runs.reduce((a,r)=>a+r.km*mOf(r),0)}   // 旅の距離（
 function kmS(v){return v>=100?Math.round(v).toLocaleString():v.toFixed(v<10?2:1)}
 function today(){const d=new Date();return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0")}
 function fmtT(s){if(!s)return"";const m=Math.floor(s/60);return m+"分"+String(Math.round(s%60)).padStart(2,"0")+"秒"}
-function pos(km){let d=km%LOOP,i=0;while(i<N-1&&d>=SEG[i]){d-=SEG[i];i++}
-  const t=SEG[i]?d/SEG[i]:0,g=LEG[(i+OFF)%N],L=g.c[g.c.length-1]*t;let k=1;while(k<g.c.length-1&&g.c[k]<L)k++;
-  const u=(g.c[k]-g.c[k-1])?(L-g.c[k-1])/(g.c[k]-g.c[k-1]):0,a=g.p[k-1],b=g.p[k];
-  return{i,lap:Math.floor(km/LOOP),rest:SEG[i]-d,k,x:a[0]+(b[0]-a[0])*u,y:a[1]+(b[1]-a[1])*u}}
-function reached(km){const p=pos(km);return p.lap*N+p.i}   // 通過した名所の通し番号
+// いまどこか。i＝着いた名所の数（道すじの何番目にいるか）。wait＝着いていて、次の行き先がまだ（サイコロ待ち）
+function pos(km){const n=JL.length;let i=0;while(i<n&&km>=JC[i+1]-1e-9)i++;const lap=visAt(i).lap;
+  if(i>=n){const q=SPOT[ORD[n]];return{i,lap,wait:true,rest:0,bank:Math.max(0,km-JC[n]),k:1,g:null,at:ORD[n],x:q[0],y:q[1]}}
+  const g=JL[i],L=JR.seq[i].km,d=km-JC[i],t=L?d/L:0,Lp=g.c[g.c.length-1]*t;let k=1;while(k<g.c.length-1&&g.c[k]<Lp)k++;
+  const u=(g.c[k]-g.c[k-1])?(Lp-g.c[k-1])/(g.c[k]-g.c[k-1]):0,a=g.p[k-1],b=g.p[k];
+  return{i,lap,wait:false,rest:L-d,bank:0,k,g,at:ORD[i],to:ORD[i+1],x:a[0]+(b[0]-a[0])*u,y:a[1]+(b[1]-a[1])*u}}
+function reached(km){return pos(km).i}   // 着いた名所の数
 function esc(s){return String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]))}
 let sel=-1,wid=null;
-function showPlace(i){const s=S[i],p=pos(trip()),on=p.lap>0||i<=p.i;popTo=null;
+function showPlace(i){const s=S[i],p=pos(trip()),vs=visAt(p.i),on=vs.lap>0||vs.v.has(i);popTo=null;
   setPh($("popPh"),on?s[0]:"");$("popE").classList.toggle("hide",on);$("popE").innerHTML=on?"":"🔒";
-  $("popT").textContent=s[0];$("popS").innerHTML=esc(s[1])+"<br>"+(on?esc(s[5])+mame(s):"あと <b>"+(CUM[i]-(trip()%LOOP)).toFixed(1)+" km</b> で到着します"+'<div class="mame lock"><small>💡 豆知識</small>着いたら読めます。おたのしみに！</div>');
+  $("popT").textContent=s[0];$("popS").innerHTML=esc(s[1])+"<br>"+(on?esc(s[5])+mame(s):(!p.wait&&p.to===i?"あと <b>"+p.rest.toFixed(1)+" km</b> で到着します":"まだ行っていない名所です。サイコロで行き先に選ばれたら、目指せます")+'<div class="mame lock"><small>💡 豆知識</small>着いたら読めます。おたのしみに！</div>');
   $("popOk").textContent="とじる";$("pop").querySelectorAll(".cf").forEach(e=>e.remove());$("pop").classList.remove("hide")}
 function drawMul(){document.querySelector("#nav [data-t=walk]").classList.toggle("live",wid!==null);document.querySelectorAll("#mul button").forEach(b=>{const on=+b.dataset.m===mul;
     b.classList.toggle("on",on);b.setAttribute("aria-pressed",on);b.disabled=false});
@@ -593,14 +643,15 @@ function drawMul(){document.querySelector("#nav [data-t=walk]").classList.toggle
 $("mul").onclick=e=>{const b=e.target.closest("button");if(!b||b.disabled)return;flush();mul=+b.dataset.m;localStorage.setItem(MKEY,mul);render()};
 // 旅の画面の数字（計測中は、歩いている分も足して出す）
 let phN=null;function tripCard(){
-  const total=tripN(), p=pos(total), nx=S[(p.i+1)%N];
+  const total=tripN(), p=pos(total), vs=visAt(p.i), c=vs.v.size;
   $("total").textContent=total.toFixed(1);
-  $("loop").textContent=Math.round(LOOP).toLocaleString();
-  const pc=(total%LOOP)/LOOP*100;
-  $("pct").textContent=pc.toFixed(1);$("barI").style.width=pc+"%";
-  $("lap").textContent=p.lap?("（"+(p.lap+1)+"周目）"):"";
+  $("pct").textContent=c;$("barI").style.width=(c/N*100)+"%";
+  $("lap").textContent=vs.lap?("（"+(vs.lap+1)+"周目）"):"";
+  $("diceT").classList.toggle("hide",!p.wait);
+  const nx=S[p.wait?p.at:p.to];
   if(phN!==nx[0]){phN=nx[0];$("nEmo").innerHTML=stI(nx);setPh($("nPh"),nx[0])}
-  $("nName").textContent=nx[0];
+  $("nName").textContent=nx[0];$("nSm").textContent=p.wait?"いまいる名所":"次の名所";
+  if(p.wait){$("nRest").textContent="次の行き先は、サイコロで決めます";$("nWalk").textContent=p.bank>=.05?"（それまでに進んだ "+kmS(p.bank)+" km も使えます）":"";return}
   $("nRest").textContent=nx[1]+"　あと "+p.rest.toFixed(1)+" km";
   $("nWalk").textContent=mul>1?"（"+mul+"倍なら、歩くのは約 "+kmS(p.rest/mul)+" km）":"";}
 function render(){
@@ -616,8 +667,8 @@ function render(){
   drawMap();
   goalW();
   // スタンプ帳
-  $("stCnt").textContent=p.lap>0?N:p.i+1;
-  $("stamps").innerHTML=S.map((x,i)=>'<button class="st'+((p.lap>0||i<=p.i)?" on":"")+(i===sel?" sel":"")+'" data-i="'+i+'" aria-label="'+esc(x[0])+'">'+stI(x)+'</button>').join("");
+  const vs=visAt(p.i);$("stCnt").textContent=vs.lap>0?N:vs.v.size;
+  $("stamps").innerHTML=S.map((x,i)=>'<button class="st'+((vs.lap>0||vs.v.has(i))?" on":"")+(i===sel?" sel":"")+'" data-i="'+i+'" aria-label="'+esc(x[0])+'">'+stI(x)+'</button>').join("");
   yoSync();yoDraw();
   // 記録
   $("cnt").textContent=runs.length;
@@ -625,25 +676,26 @@ function render(){
   $("hist").innerHTML=list.map(r=>'<tr><td>'+(r.ev||"")+" "+esc(r.date)+' <span class="tag">'+(r.src==="gps"?(r.auto?"自動 ":"GPS ")+fmtT(r.sec):"手入力")+'</span></td><td class="k">'+r.km.toFixed(2)+' km'+(mOf(r)>1?'<br><span class="tag">'+mOf(r)+'倍 → '+kmS(r.km*mOf(r))+' km</span>':'')+'</td><td style="width:1%"><button class="x" data-id="'+r.id+'">削除</button></td></tr>').join("")||'<tr><td class="note">まだ記録がありません。最初の1歩を！</td></tr>';
 }
 function result(b,a,km,ev){
-  const n=a-b;sfx(n>0?"arrive":"pon");const s=S[a%N],lapDone=Math.floor(a/N)>Math.floor(b/N);let E,T,H;
+  const n=a-b;sfx(n>0?"arrive":"pon");const s=S[ORD[Math.min(a,ORD.length-1)]],lapDone=visAt(a).lap>visAt(b).lap;let E,T,H;popDice=n>0&&pos(trip()).wait;
   if(lapDone){E="🎉";T="日本一周 達成！";H="47都道府県をぐるっと走りきりました。<br>おめでとうございます！<br>"}
   else if(n>0){E=stI(s);T=s[0]+" に到着！";H=esc(s[1])+(n>1?"（今回 "+n+" か所を通過）":"")+"<br>"+esc(s[5])+mame(s)}
   else{E="🏃";T=kmS(km*mul)+" km 進みました";H=""}
-  if(mul>1)H+="歩いた "+km.toFixed(2)+" km × "+mul+"倍"+(n>0?" ＝ <b>"+kmS(km*mul)+" km</b>":"")+"<br>";
-  H+='<div class="evc"><small>今日のできごと</small>'+ev[0]+" "+esc(ev[1])+'</div>';
-  H+='<div class="ptl">歩いたぶん <b>+'+Math.round(km*100).toLocaleString()+'</b> ポイント<br>（合計 '+pts().toLocaleString()+' ポイント）</div>';
+  if(popDice)H+='<div class="dm" style="font-size:15px">🎲 次の行き先を、サイコロで決めましょう</div>';
+  if(km>0&&mul>1)H+="歩いた "+km.toFixed(2)+" km × "+mul+"倍"+(n>0?" ＝ <b>"+kmS(km*mul)+" km</b>":"")+"<br>";
+  if(km>0)H+='<div class="evc"><small>今日のできごと</small>'+ev[0]+" "+esc(ev[1])+'</div>';
+  if(km>0)H+='<div class="ptl">歩いたぶん <b>+'+Math.round(km*100).toLocaleString()+'</b> ポイント<br>（合計 '+pts().toLocaleString()+' ポイント）</div>';
   setPh($("popPh"),n>0&&!lapDone?s[0]:"");$("popE").classList.toggle("hide",n>0&&!lapDone&&!!PHOTO[s[0]]);
-  $("popE").innerHTML=E==="🏃"?'<img src="img/ic-walk.png" alt="">':E;$("popT").textContent=T;$("popS").innerHTML=H;$("popOk").textContent=n>0?"やったー！":"つぎも行くぞ";
+  $("popE").innerHTML=E==="🏃"?'<img src="img/ic-walk.png" alt="">':E;$("popT").textContent=T;$("popS").innerHTML=H;$("popOk").textContent=popDice?"🎲 サイコロをふる":n>0?"やったー！":"つぎも行くぞ";
   const pop=$("pop");pop.querySelectorAll(".cf").forEach(e=>e.remove());
   if(n>0){const em=["🌸","✨","🎉","💮","⭐",s[4]];
   for(let k=0;k<22;k++){const e=document.createElement("span");e.className="cf";e.textContent=em[k%em.length];
     e.style.left=(Math.random()*100)+"%";e.style.animationDuration=(2+Math.random()*2.5)+"s";e.style.animationDelay=(Math.random()*.8)+"s";pop.appendChild(e)}}
   pop.classList.remove("hide")}
-let popTo=null;$("popOk").onclick=()=>{$("pop").classList.add("hide");if(popTo){tab(popTo);popTo=null;mapHere();if(localStorage.getItem(TKEY)==="b")tour(TB)}};
+let popTo=null,popDice=false;$("popOk").onclick=()=>{$("pop").classList.add("hide");const dz=popDice;popDice=false;if(popTo){tab(popTo);popTo=null;mapHere();if(!dz&&localStorage.getItem(TKEY)==="b")tour(TB)}if(dz)openDice()};
 function add(date,km,src,sec){const b=reached(trip()),ev=EV[Math.floor(Math.random()*EV.length)];
   km=Math.round(km*100)/100;
   runs.push({id:Date.now(),date,km,src,sec:sec||0,ev:ev[0],m:mul});save();
-  const a=reached(trip());if(a>b)sel=a%N;render();result(b,a,km,ev);popTo="trip"}
+  const a=reached(trip());if(a>b)sel=ORD[a];render();result(b,a,km,ev);popTo="trip"}
 $("cBtn").onclick=()=>{if(drinks.includes(today()))return;sfx("pon");popTo=null;drinks.push(today());localStorage.setItem(CKEY,JSON.stringify(drinks));render();
   const sk=streak(),wk=sk%7===0;
   {const ph=$("popPh");ph.src="img/c100.jpg";ph.alt="";ph.classList.remove("hide");ph.classList.add("pk");$("popE").classList.add("hide")}$("popT").textContent="+"+(wk?150:50)+" ポイント ゲット！";
@@ -670,7 +722,7 @@ function sizeMap(){const b=$("mapBox").getBoundingClientRect();if(b.width<10||b.
 function clampV(){V.z=Math.max(3.8,Math.min(14,V.z));V.x=Math.max(.84,Math.min(.92,V.x));V.y=Math.max(.34,Math.min(.45,V.y))}
 function fit(b,pad,max){if(!mw)return;const z=Math.log2(Math.min((mw-pad*2)/(b[2]-b[0]||1e-9),(mh-pad*2)/(b[3]-b[1]||1e-9))/256);
   V={x:(b[0]+b[2])/2,y:(b[1]+b[3])/2,z:Math.min(z,max)};clampV();drawMap()}
-function mapHere(){if(!mw)return;const p=pos(tripN()),b=LEG[(p.i+OFF)%N].box,R=86,T=56; // 右の＋−と上のボタンに隠れないように寄せる
+function mapHere(){if(!mw)return;const p=pos(tripN()),b=p.wait?[p.x-.0015,p.y-.0015,p.x+.0015,p.y+.0015]:p.g.box,R=86,T=56; // 右の＋−と上のボタンに隠れないように寄せる
   const z=Math.min(13,Math.log2(Math.min((mw-R-34)/(b[2]-b[0]||1e-9),(mh-T-44)/(b[3]-b[1]||1e-9))/256)),s=256*2**z;
   V={x:(b[0]+b[2])/2+(R-34)/2/s,y:(b[1]+b[3])/2-(T-44)/2/s-8/s,z};clampV();drawMap()}
 function mapAll(){fit([mx(127.2),my(45.9),mx(146),my(24.6)],6,9)}
@@ -690,23 +742,20 @@ function paint(){if(!mw)return;const s=256*2**V.z,X=x=>(x-V.x)*s+mw/2,Y=y=>(y-V.
     if(end)cx.lineTo(X(end[0]),Y(end[1]))};
   const see=g=>X(g.box[2])>-20&&X(g.box[0])<mw+20&&Y(g.box[3])>-20&&Y(g.box[1])<mh+20;
   const far=V.z<7,me=[p.x,p.y];
-  cx.beginPath();LEG.forEach(g=>{if(see(g))trace(g,0,g.p.length-1)});
-  cx.strokeStyle="rgba(255,255,255,.95)";cx.lineWidth=far?4.5:8;cx.stroke();
-  cx.setLineDash(far?[3,4.5]:[7,8]);cx.strokeStyle="#2f7fd0";cx.lineWidth=far?2.2:4;cx.stroke();cx.setLineDash([]);
-  // 次の名所までは実線（その先は点線のまま）
-  {const g=LEG[(p.i+OFF)%N];cx.beginPath();cx.moveTo(X(p.x),Y(p.y));for(let k=p.k;k<g.p.length;k++)cx.lineTo(X(g.p[k][0]),Y(g.p[k][1]));
+  // 次の名所までは実線、歩いた分はオレンジ（サイコロで決めた道すじだけを描く）
+  if(!p.wait){const g=p.g;cx.beginPath();cx.moveTo(X(p.x),Y(p.y));for(let k=p.k;k<g.p.length;k++)cx.lineTo(X(g.p[k][0]),Y(g.p[k][1]));
    cx.strokeStyle="#fff";cx.lineWidth=far?5.5:9.5;cx.stroke();cx.strokeStyle="#7db4ea";cx.lineWidth=far?3.2:6;cx.stroke()}
-  if(tripN()>0){cx.beginPath();for(let i=0;i<=p.i;i++){const g=LEG[(i+OFF)%N];if(see(g))i<p.i?trace(g,0,g.p.length-1):trace(g,0,p.k-1,me)}
-    cx.strokeStyle="#fff";cx.lineWidth=far?6:10.5;cx.stroke();cx.strokeStyle="#ff5a1f";cx.lineWidth=far?3.8:7;cx.stroke()} // 歩いた分に色がつく
-  const ni=(p.i+1)%N;
+  if(tripN()>0&&JL.length){cx.beginPath();for(let i=0;i<JL.length&&i<=p.i;i++){const g=JL[i];if(see(g))i<p.i?trace(g,0,g.p.length-1):trace(g,0,p.k-1,me)}
+    cx.strokeStyle="#fff";cx.lineWidth=far?6:10.5;cx.stroke();cx.strokeStyle="#ff5a1f";cx.lineWidth=far?3.8:7;cx.stroke()}
+  const ni=p.wait?-1:p.to,vs=visAt(p.i);
   {const yf=yoGet().f;YORI.forEach(y=>{if(!yf.includes(y[2]))return;const q=yoXY(y),x=X(q[0]),y2=Y(q[1]);
     cx.beginPath();cx.arc(x,y2,far?4:9,0,7);cx.fillStyle="#b05fd6";cx.fill();cx.strokeStyle="#fff";cx.lineWidth=2;cx.stroke();
     if(!far){cx.font="15px sans-serif";cx.textAlign="center";cx.textBaseline="middle";cx.fillText(y[6],x,y2-18)}})}
-  for(let r=0;r<2;r++)for(let i=0;i<N;i++){if((i===ni)!==(r===1))continue;const q=SPOT[(i+OFF)%N],x=X(q[0]),y=Y(q[1]),on=p.lap>0||i<=p.i;
+  for(let r=0;r<2;r++)for(let i=0;i<N;i++){if((i===ni)!==(r===1))continue;const q=SPOT[i],x=X(q[0]),y=Y(q[1]),on=vs.lap>0||vs.v.has(i);
     if(x<-30||y<-30||x>mw+30||y>mh+30)continue;
     const R=i===ni?(far?14:21):far?4.5:17;cx.beginPath();cx.arc(x,y,R,0,7);cx.fillStyle=far&&i!==ni?(on?"#ffd24a":"#fff"):"#fff";cx.fill();
     cx.strokeStyle=i===ni?"#ffb300":on?"#004ea2":"#86b0dc";cx.lineWidth=i===ni?3.5:far?1.6:2.5;cx.stroke();
-    if(!far||i===ni){const m=img("img/st-"+(i+OFF)%N+".png");if(m.complete&&m.naturalWidth){cx.globalAlpha=on||i===ni?1:.45;const d=R*1.5;cx.drawImage(m,x-d/2,y-d/2,d,d);cx.globalAlpha=1}}}
+    if(!far||i===ni){const m=img("img/st-"+i+".png");if(m.complete&&m.naturalWidth){cx.globalAlpha=on||i===ni?1:.45;const d=R*1.5;cx.drawImage(m,x-d/2,y-d/2,d,d);cx.globalAlpha=1}}}
   const x=X(p.x),y=Y(p.y);cx.beginPath();const w2=far?17:23;cx.arc(x,y,w2,0,7);cx.fillStyle="#fff";cx.fill();cx.strokeStyle="#004ea2";cx.lineWidth=far?3:4;cx.stroke();
   const m=img("img/ic-walk.png");if(m.complete&&m.naturalWidth)cx.drawImage(m,x-w2*.78,y-w2*.78,w2*1.56,w2*1.56)}
 {const pt=new Map();let mv=0,lastT=0,d0=0;const at=e=>{const b=cv.getBoundingClientRect();return[e.clientX-b.left,e.clientY-b.top]};
@@ -726,7 +775,7 @@ $("mIn").onclick=()=>{const p=pos(tripN()),s=256*2**V.z;if(Math.abs((p.x-V.x)*s)
 addEventListener("resize",sizeMap);if(window.ResizeObserver)new ResizeObserver(sizeMap).observe($("mapBox"));
 // 使い方
 const HELP=[
-["ic-map","歩いた分だけ、日本を旅します",["歩いた距離を、スマホが<b>自動で測ります</b>","歩いた分だけ、地図の上の人が<b>道に沿って</b>進みます","47の名所を、ぐるっと一周しましょう"]],
+["ic-map","歩いた分だけ、日本を旅します",["歩いた距離を、スマホが<b>自動で測ります</b>","歩いた分だけ、地図の上の人が<b>道に沿って</b>進みます","名所に着くたびに<b>サイコロ</b>をふって、次の行き先を決めます。47か所ぜんぶ回ったら日本一周です"]],
 ["ic-shoe","「歩く」を押して、出発",["下の<b>「歩く」</b>を押し、<b>「歩きはじめる」</b>を押します","位置情報を聞かれたら<b>「許可」</b>を押します","<b>画面をつけたまま</b>歩いてください"]],
 ["ic-walk","あとは自動で記録",["歩いた分は<b>自動で記録</b>され、旅が進みます。止まっている間は数えません","歩数計の数字を、自分で入れることもできます","早く進みたいときは、設定で<b>10倍・100倍</b>を選べます"]],
 ["ic-stamp","名所に着くと、スタンプ",["着いた名所の<b>スタンプ</b>がもらえます","下の<b>「スタンプ」</b>で、名所の写真と紹介が見られます","地図は、2本の指や<b>＋</b>で大きくできます"]],
@@ -741,7 +790,7 @@ $("helpBtn").onclick=()=>help(0);$("hpX").onclick=helpEnd;$("hpP").onclick=()=>h
 const TKEY=KEY+"-tour",NAV=n=>"#nav [data-t="+n+"]";
 const TOUR=[
 {t:"ようこそ！",b:"使い方を、いっしょに見ていきましょう。1分ほどで終わります。",btn:"はじめる",tab:"trip"},
-{t:"これが旅の地図です",b:"青い服の人が<b>あなた</b>です。歩いた分だけ、点線の道を進みます。",at:"#mapBox",btn:"つぎへ"},
+{t:"これが旅の地図です",b:"青い服の人が<b>あなた</b>です。歩いた分だけ、道を進みます。行き先は、地図の上の<b>サイコロ</b>のボタンで決めます。",at:"#mapBox",btn:"つぎへ"},
 {t:"「歩く」を押してください",b:"下の、光っている所です。",at:NAV("walk"),tap:1},
 {t:"散歩のときは、ここを押します",b:"位置情報を聞かれたら<b>「許可」</b>を押してください。",at:"#startBtn",tap:1,btn:"今は歩かない（つぎへ）",tab:"walk"},
 {t:"「ポイント」を押してください",b:"下の、光っている所です。",at:NAV("point"),tap:1},
@@ -785,14 +834,14 @@ $("stSel").innerHTML=S0.map((x,i)=>'<option value="'+i+'">'+x[1]+"："+x[0]+'</o
 function askStart(){const first=isNaN(startIdx);$("stPop").classList.toggle("first",first);
   $("cvF").classList.toggle("hide",!first);$("cvNow").classList.toggle("hide",first);$("stSet").classList.toggle("hide",first);
   if(first){$("cvF").appendChild($("form"));$("stSel").value=0;$("stOk").textContent="この設定で出発！"}
-  else{const km=trip()+(wid!==null?dist/1000*mul:0),p=pos(km),n=S[(p.i+1)%N];$("stOk").textContent=wid!==null?"歩く画面にもどる":km>0?"つづきから":"旅をはじめる";
-    $("cvNow").innerHTML="次は <b>"+esc(n[0])+"</b> まで あと <b>"+p.rest.toFixed(1)+" km</b><small>"+esc(S[0][0])+"から出発 ・ 進み方 "+mul+"倍 ・ "+pts().toLocaleString()+"ポイント</small>"+(wid!==null?"<b>計測をつづけています</b>":"")}
+  else{const km=trip()+(wid!==null?dist/1000*mul:0),p=pos(km),n=S[p.wait?p.at:p.to];$("stOk").textContent=wid!==null?"歩く画面にもどる":km>0?"つづきから":"旅をはじめる";
+    $("cvNow").innerHTML=(p.wait?"いまは <b>"+esc(n[0])+"</b>。次の行き先は🎲サイコロで決めます":"次は <b>"+esc(n[0])+"</b> まで あと <b>"+p.rest.toFixed(1)+" km</b>")+"<small>"+esc(S[JR.st][0])+"から出発 ・ 進み方 "+mul+"倍 ・ "+pts().toLocaleString()+"ポイント</small>"+(wid!==null?"<b>計測をつづけています</b>":"")}
   stShow();$("stPop").classList.remove("hide");$("stPop").scrollTop=0}
-function stShow(){{const i=+$("stSel").value,n=S0[(i+1)%N];$("goalF").innerHTML=stI(n)+"<div><small>最初の目的地</small><b>"+esc(n[0])+"</b>（"+esc(n[1])+"）<br>道のり "+ROUTE_KM[i].toFixed(1)+" km</div>";$("goalF").classList.toggle("hide",!isNaN(startIdx)&&i===startIdx)}
-  const x=isNaN(startIdx)?S0[+$("stSel").value]:S[(pos(trip()).i+1)%N];$("stPh").src="img/"+PHOTO[x[0]]+".jpg";$("stSt").innerHTML=stI(x);
-  const ch=!isNaN(startIdx)&&+$("stSel").value!==startIdx&&trip()>0;$("stWarn").classList.toggle("hide",!ch);
-  if(ch)$("stWarn").textContent="「決定」を押すと、これまでの "+kmS(trip())+" km を、新しい出発地から数え直します。距離とポイントは減りません。"}
-function setStart(i){startIdx=i;localStorage.setItem(SKEY,i);build(i);sel=-1}
+function stShow(){{const i=+$("stSel").value;$("goalF").innerHTML='<div class="emo">🎲</div><div><small>行き先の決め方</small>名所に着くたびに <b>サイコロ</b> をふって、次の行き先を決めます</div>';$("goalF").classList.toggle("hide",!isNaN(startIdx)&&i===startIdx)}
+  const x=isNaN(startIdx)?S0[+$("stSel").value]:S[(q=>q.wait?q.at:q.to)(pos(trip()))];$("stPh").src="img/"+PHOTO[x[0]]+".jpg";$("stSt").innerHTML=stI(x);
+  const ch=!isNaN(startIdx)&&+$("stSel").value!==startIdx&&JR.seq.length>0;$("stWarn").classList.toggle("hide",!ch);
+  if(ch)$("stWarn").textContent="旅のとちゅうなので、出発地は変えられません。（リセットすると、選び直せます）"}
+function setStart(i){if(!isNaN(startIdx)&&JR.seq.length)return;startIdx=i;localStorage.setItem(SKEY,i);JR={st:i,seq:[]};jrSave();sel=-1}
 $("stSel").onchange=stShow;
 $("stOk").onclick=()=>{if(isNaN(startIdx))setStart(+$("stSel").value);
   $("stPop").classList.add("hide");tab(wid!==null?"walk":"trip");render();mapHere();if(wid===null&&!localStorage.getItem(TKEY))tour(0);else if(wid===null&&localStorage.getItem(TKEY)==="b")tour(TB)};
@@ -813,7 +862,7 @@ function tone(f,t0,d,v,type){const o=actx.createOscillator(),g=actx.createGain()
 const SFX={arrive:[[523,0,.25],[659,.13,.25],[784,.26,.25],[1047,.39,.6]],   // ドミソド
   yori:[[1319,0,.18],[1568,.08,.18],[2093,.16,.35]],                            // キラキラ
   ok:[[880,0,.15],[1175,.12,.35]],ng:[[392,0,.2,"triangle"],[330,.16,.3,"triangle"]],
-  tip:[[988,0,.18]],pon:[[660,0,.12],[990,.07,.2]],start:[[523,0,.15],[784,.12,.3]]};
+  tip:[[988,0,.18]],tick:[[1400,0,.035]],pon:[[660,0,.12],[990,.07,.2]],start:[[523,0,.15],[784,.12,.3]]};
 const VIB={arrive:[200,100,200,100,400],yori:[150,80,150],tip:[80],start:[100]};
 function sfx(k){if(sndOn()){auUnlock();if(actx&&actx.state==="running")(SFX[k]||[]).forEach(a=>tone(a[0],a[1],a[2],.25,a[3]))}
   if(vibOn()&&VIB[k]&&navigator.vibrate)try{navigator.vibrate(VIB[k])}catch(e){}}
@@ -847,14 +896,14 @@ function ask(T,B,Y,f){$("rsT").textContent=T;$("rsB").innerHTML=B;$("rsYes").tex
 $("rsNo").onclick=()=>$("rsPop").classList.add("hide");$("rsYes").onclick=()=>{$("rsPop").classList.add("hide");rsDo&&rsDo();rsDo=null};
 const UKEY=KEY+"-undo";
 function saveAll(){save();localStorage.setItem(CKEY,JSON.stringify(drinks))}
-$("reset").onclick=()=>{flush();const p=pos(trip());ask("記録をリセットしますか？","歩いた距離 <b>"+sum().toFixed(1)+" km</b>、<b>"+pts().toLocaleString()+" ポイント</b>、スタンプ <b>"+(p.lap?N:p.i+1)+"個</b> を消して、最初からはじめます。<br>まちがえたときは、設定の「元に戻す」で戻せます。","リセットする",()=>{
-  if(runs.length||drinks.length)localStorage.setItem(UKEY,JSON.stringify({runs,drinks,st:startIdx,mul}));
-  runs=[];drinks=[];saveAll();startIdx=NaN;localStorage.removeItem(SKEY);mul=1;localStorage.setItem(MKEY,1);build(0);sel=-1;
+$("reset").onclick=()=>{flush();const p=pos(trip());ask("記録をリセットしますか？","歩いた距離 <b>"+sum().toFixed(1)+" km</b>、<b>"+pts().toLocaleString()+" ポイント</b>、スタンプ <b>"+(visAt(p.i).lap?N:visAt(p.i).v.size)+"個</b> を消して、最初からはじめます。<br>まちがえたときは、設定の「元に戻す」で戻せます。","リセットする",()=>{
+  if(runs.length||drinks.length)localStorage.setItem(UKEY,JSON.stringify({runs,drinks,st:startIdx,mul,jr:JR}));
+  runs=[];drinks=[];saveAll();startIdx=NaN;localStorage.removeItem(SKEY);mul=1;localStorage.setItem(MKEY,1);build(0);JR={st:0,seq:[]};localStorage.removeItem(JRK);jrBuild();sel=-1;
   $("setPop").classList.add("hide");tab("trip");render();askStart()})};
 $("undo").onclick=()=>{let u;try{u=JSON.parse(localStorage.getItem(UKEY))}catch(e){}if(!u)return;
   ask("消した記録を戻しますか？","前の記録 <b>"+u.runs.length+"回分</b> を戻します。そのあとに歩いた分も残ります。","元に戻す",()=>{
   const ids=new Set(runs.map(r=>r.id));runs=u.runs.filter(r=>!ids.has(r.id)).concat(runs);drinks=[...new Set(u.drinks.concat(drinks))];saveAll();
-  localStorage.removeItem(UKEY);if(Number.isInteger(u.st))setStart(u.st);if(MULS.includes(u.mul)){mul=u.mul;localStorage.setItem(MKEY,mul)}openSet();render()})};
+  localStorage.removeItem(UKEY);if(Number.isInteger(u.st)){startIdx=u.st;localStorage.setItem(SKEY,u.st)}if(u.jr&&Array.isArray(u.jr.seq)){JR=u.jr;jrSave()}else if(Number.isInteger(u.st)){JR={st:u.st,seq:[]};jrSave()}if(MULS.includes(u.mul)){mul=u.mul;localStorage.setItem(MKEY,mul)}openSet();render()})};
 $("stamps").addEventListener("click",e=>{const b=e.target.closest(".st");if(!b)return;sel=+b.dataset.i;sfx("pon");render();showPlace(sel)});
 $("hist").addEventListener("click",e=>{const id=e.target.dataset&&e.target.dataset.id;if(!id)return;
   const r=runs.find(x=>String(x.id)===id);if(r&&confirm(r.date+" の "+r.km.toFixed(2)+" km を削除しますか？")){runs=runs.filter(x=>x!==r);save();render()}});
@@ -870,7 +919,7 @@ function flush(){if(dist<1){return}const km=dist/1000,d=today(),b=reached(trip()
   let x=runs.find(q=>q.auto&&q.date===d&&mOf(q)===mul);
   if(x){x.km=Math.round((x.km+km)*1000)/1000;x.sec=Math.round((x.sec||0)+mvS)}else runs.push({id:Date.now(),date:d,km:Math.round(km*1000)/1000,src:"gps",sec:Math.round(mvS),ev:"👣",m:mul,auto:1});
   dist=0;mvS=0;save();localStorage.setItem(CUR,JSON.stringify({dist:0,t0}));
-  const a=reached(trip());if(a>b){sel=a%N;render();const ev=EV[Math.floor(Math.random()*EV.length)];result(b,a,km,ev);popTo="trip"}else{render();if(Math.floor(todayKm()*2)>h0)tipShow()}showGps()}
+  const a=reached(trip());if(a>b){sel=ORD[a];render();const ev=EV[Math.floor(Math.random()*EV.length)];result(b,a,km,ev);popTo="trip"}else{render();if(Math.floor(todayKm()*2)>h0)tipShow()}showGps()}
 // 位置1回分の判定。電波の揺れは数えず、時速20kmをこえる動きが続いたら乗り物とみなす
 function gpsStep(s,p){if(p.acc>35)return null;if(!s.last)return{last:p,veh:s.veh,fast:0,add:0};
   const d=hav(s.last.a,s.last.o,p.a,p.o)*1000,dt=(p.t-s.last.t)/1000,keep={last:s.last,veh:s.veh,fast:s.fast,add:0};
@@ -879,8 +928,11 @@ function gpsStep(s,p){if(p.acc>35)return null;if(!s.last)return{last:p,veh:s.veh
   if(dt>0&&d/dt>5.5){const f=s.fast+1;return{last:p,veh:f>=2?p.t+20000:s.veh,fast:f,add:0}}
   return{last:p,veh:s.veh,fast:0,add:p.t>=s.veh?d:0}}
 // 次の目的地と、あと何km。歩いている間は減っていく
-function goalW(){const k0=trip(),k=k0+dist/1000*mul,p=pos(k),n=S[(p.i+1)%N],got=reached(k)>reached(k0),L=SEG[p.i];
-  $("goalW").innerHTML=stI(n)+"<div><small>"+(got?"<span class=ok>🎉 "+esc(S[p.i][0])+" に到着！</span> 次は":"次の目的地")+"</small><b>"+esc(n[0])+"</b> まで あと <b>"+p.rest.toFixed(p.rest<10?2:1)+" km</b><div class=bar><i style=width:"+((1-p.rest/L)*100).toFixed(1)+"%></i></div></div>"}
+function goalW(){const k0=trip(),k=k0+dist/1000*mul,p=pos(k),got=reached(k)>reached(k0);
+  if(p.wait){const s=S[p.at];$("goalW").innerHTML=stI(s)+"<div><small>"+(got?"<span class=ok>🎉 "+esc(s[0])+" に到着！</span>":"いまいる名所")+"</small><b>"+esc(s[0])+"</b>"+
+    (p.bank>=.05?"<br>"+(p.i?"着いたあとに":"出発してから")+"進んだ "+kmS(p.bank)+" km も使えます":"")+"<button class=diceB>🎲 サイコロをふる</button></div>";return}
+  const n=S[p.to],L=JR.seq[p.i].km;
+  $("goalW").innerHTML=stI(n)+"<div><small>"+(got?"<span class=ok>🎉 "+esc(S[p.at][0])+" に到着！</span> 次は":"次の目的地")+"</small><b>"+esc(n[0])+"</b> まで あと <b>"+p.rest.toFixed(p.rest<10?2:1)+" km</b><div class=bar><i style=width:"+((1-p.rest/L)*100).toFixed(1)+"%></i></div></div>"}
 function showGps(){goalW();tripCard();drawMap();$("gpsNum").firstChild.nodeValue=todayKm().toFixed(2)+" ";
   $("gpsPt").textContent=todayKm()>0?"今日 +"+Math.round(todayKm()*100).toLocaleString()+" ポイント":""}
 async function lock(){try{if("wakeLock"in navigator)wl=await navigator.wakeLock.request("screen")}catch(e){}}
@@ -905,18 +957,35 @@ $("stopBtn").onclick=()=>{flush();navigator.geolocation.clearWatch(wid);wid=null
   $("stopBtn").classList.add("hide");$("startBtn").classList.remove("hide");drawMul();
   $("gpsInfo").textContent="計測をやめました。今日は "+todayKm().toFixed(2)+" km 歩きました。また歩くときは「歩きはじめる」を押してください";showGps();
   if(localStorage.getItem(TKEY)==="b"&&$("pop").classList.contains("hide")){tab("trip");mapHere();tour(TB)}}; // 案内のつづき
+jrInit();
 // 途中で画面が読み直されたとき、続きから
 // 自動計測をつづけていたら、開いたときに続きから測る（前の版の計測中も引きつぐ）
 try{const c=JSON.parse(localStorage.getItem(CUR)||"null");
   if((localStorage.getItem(AKEY)||c)&&gpsOn&&"geolocation"in navigator){begin(c?c.dist:0,Date.now());flush()}else localStorage.removeItem(CUR)}catch(e){}
 // 控え
-$("exp").onclick=()=>{const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([JSON.stringify({runs,drinks},null,1)],{type:"application/json"}));
+$("exp").onclick=()=>{const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([JSON.stringify({runs,drinks,st:startIdx,jr:JR},null,1)],{type:"application/json"}));
   a.download="日本一周ラン_"+today()+".json";a.click()};
 $("impBtn").onclick=()=>$("imp").click();
 $("imp").onchange=e=>{const f=e.target.files[0];if(!f)return;f.text().then(t=>{const j=JSON.parse(t),d=Array.isArray(j)?j:j.runs,c=Array.isArray(j)?[]:(j.drinks||[]);
   if(!Array.isArray(d)||d.some(r=>typeof r.km!=="number"||!r.date)||!Array.isArray(c))throw 0;
-  if(confirm(d.length+"回分の記録に置き換えますか？（いまの記録は消えます）")){runs=d;drinks=c.filter(x=>typeof x==="string");save();localStorage.setItem(CKEY,JSON.stringify(drinks));render();closeSet()}}).catch(()=>alert("控えのファイルを読めませんでした"));e.target.value=""};
+  if(confirm(d.length+"回分の記録に置き換えますか？（いまの記録は消えます）")){runs=d;drinks=c.filter(x=>typeof x==="string");save();if(j.jr&&Array.isArray(j.jr.seq)){JR=j.jr;jrSave();if(Number.isInteger(j.st)){startIdx=j.st;localStorage.setItem(SKEY,j.st)}}localStorage.setItem(CKEY,JSON.stringify(drinks));render();closeSet()}}).catch(()=>alert("控えのファイルを読めませんでした"));e.target.value=""};
 document.querySelectorAll(".ver").forEach(e=>e.textContent="バージョン "+VER+(e.closest("header")?"":"（"+VDAY+" 更新）")); // 見出しは幅がないので番号だけ（日付はトップ画面に出る）
+// サイコロ
+function openDice(){flush();const p=pos(trip());if(!p.wait)return;$("dice").classList.remove("hide");diceShow()}
+function diceShow(){const r=JR.roll,p=pos(trip()),s=S[p.at];$("diceNow").innerHTML="いまは <b>"+esc(s[0])+"</b>（"+esc(s[1])+"）";
+  $("dieBox").innerHTML=dieH(r?r.d:6);$("diceRoll").classList.toggle("hide",!!r);$("diceMsg").classList.toggle("hide",!!r);
+  $("diceOpt").innerHTML=r?'<p class="dm"><b>'+r.d+'</b> が出ました！<br>'+(r.opts.length>1?r.opts.length+" か所から、行き先を選んでください":"行き先は ここ です")+'</p>'+
+    r.opts.map((o,k)=>'<button class="dop" data-k="'+k+'">'+stI(S[o.to])+'<span><b>'+esc(S[o.to][0])+'</b><small>'+esc(S[o.to][1])+'　道のり '+kmS(o.km)+' km</small></span></button>').join(""):"";
+  $("diceBank").textContent=p.bank>=.05?(p.i?"着いたあとに":"出発してから")+"進んだ "+kmS(p.bank)+" km も、次の道で使えます":"";$("diceLater").classList.toggle("hide",!!r)}
+$("diceRoll").onclick=()=>{if(JR.roll||$("diceRoll").disabled)return;const cs=cands();if(!cs.length)return;
+  const d=1+Math.floor(Math.random()*6),n=Math.min(cs.length,Math.ceil(d/2)),pick=cs.slice().sort(()=>Math.random()-.5).slice(0,n).sort((x,y)=>x.km-y.km);
+  $("diceRoll").disabled=true;let c=0;const iv=setInterval(()=>{$("dieBox").innerHTML=dieH(1+Math.floor(Math.random()*6));sfx("tick");
+    if(++c>=10){clearInterval(iv);$("diceRoll").disabled=false;JR.roll={d,opts:pick};jrSave();sfx("pon");diceShow()}},90)};
+$("diceOpt").onclick=e=>{const b=e.target.closest(".dop");if(!b||!JR.roll)return;const o=JR.roll.opts[+b.dataset.k],a0=reached(trip());
+  JR.seq.push({to:o.to,path:o.path,km:o.km});delete JR.roll;jrSave();sfx("start");$("dice").classList.add("hide");tab("trip");render();mapHere();
+  const a1=reached(trip());if(a1>a0){sel=ORD[a1];render();result(a0,a1,0,EV[0]);popTo="trip"}};
+$("diceLater").onclick=()=>$("dice").classList.add("hide");
+$("diceT").onclick=openDice;document.addEventListener("click",e=>{if(e.target.closest(".diceB"))openDice()});
 // コラーゲンの豆知識カードのボタン
 $("cTipX").onclick=()=>$("cTip").classList.add("hide");
 $("cTipB").onclick=ev=>{const b=ev.target.closest("button"),e=$("cTip");if(!b)return;const ok=b.dataset.a===e.dataset.a;
