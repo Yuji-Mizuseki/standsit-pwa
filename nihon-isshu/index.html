@@ -224,7 +224,16 @@ details summary{font-size:17px;font-weight:700;color:var(--p2);padding:4px 0;min
 .fl{font-size:18px;font-weight:700;color:var(--p2);text-align:left;margin:8px 0 5px}
 #form #mulNote{text-align:left;font-size:15px;margin:6px 0 0;line-height:1.5}
 #stWarn{font-size:15px;line-height:1.5;text-align:left;color:#8a4b00;background:#fff4e0;border-radius:12px;padding:8px 12px;margin-top:8px}
-#setPop{position:fixed;inset:0;z-index:9;overflow:auto;background:var(--bg)}
+#setPop{position:fixed;inset:0;z-index:9;overflow:hidden;background:var(--bg)}
+/* 設定は1画面に収め、入りきらない分はタブで切り替える（2026-12-18） */
+#setPop .sp{height:100%;box-sizing:border-box;display:flex;flex-direction:column}
+.stabs{display:grid;grid-template-columns:repeat(5,1fr);gap:4px;margin:0 0 8px}
+.stabs button{background:#fff;color:var(--p2);border:2px solid var(--line);box-shadow:none;border-radius:14px;padding:8px 0;font-size:17px;min-height:46px}
+.stabs button.on{background:var(--p);border-color:var(--p2);color:#fff}
+.spb{flex:1;min-height:0;overflow-y:auto}.sP{display:none}.sP.on{display:block}.spb .card{margin:0}
+#setPop #form.pa .fB,#setPop #form.pb .fA{display:none}
+#stPop.setup .cvL,#stPop.setup .cvS,#stPop.setup .cvP,#stPop.setup .ver{display:none}#stPop.setup #cvF::before{content:"はじめに、3つ決めましょう";display:block;font-size:20px;font-weight:800;color:var(--p2);text-align:center;margin:0 0 6px}
+.sfoot{display:grid;grid-template-columns:1fr 1.4fr;gap:8px;margin-top:8px}.sfoot button{margin:0;min-height:56px;font-size:19px}
 .sp{max-width:460px;margin:0 auto;padding:max(12px,env(safe-area-inset-top)) 14px calc(16px + env(safe-area-inset-bottom))}
 .sp h2{font-size:24px;color:var(--p2);text-align:center;margin:2px 0 10px}.sp .card h3{font-size:18px;color:var(--p2);margin:0 0 6px}
 .sp .card button.l{width:100%;margin-top:8px;font-size:17px;min-height:48px}
@@ -399,13 +408,16 @@ button.dg{color:#b3261e!important;border-color:#e7b3af!important}
 </div>
 <div id="setPop" class="hide"><div class="sp">
   <h2>設定</h2>
-  <div class="card" id="setF"><div id="form">
+  <div class="stabs" id="sTabs"><button data-p="a" class="on">旅</button><button data-p="b">進み方</button><button data-p="g">GPS</button><button data-p="s">音</button><button data-p="r">記録</button></div>
+  <div class="spb">
+  <div class="card sP" data-p="a b" id="setF"><div id="form"><div class="fA">
     <div class="fl">出発する場所</div>
     <select id="stSel" aria-label="出発する場所"></select>
     <div class="goal" id="goalF"></div>
     <div class="fl">いっしょに歩く人</div>
     <div class="mul two" id="chrSel"><button data-c="m"><i class="chI m"></i>男性</button><button data-c="f"><i class="chI f"></i>女性</button></div>
     <div id="stWarn" class="hide"></div>
+    </div><div class="fB">
     <div class="fl">旅の進み方</div>
     <div class="mul" id="mul">
       <button data-m="1">1倍<small>1m → 1m</small></button>
@@ -413,10 +425,8 @@ button.dg{color:#b3261e!important;border-color:#e7b3af!important}
       <button data-m="100">100倍<small>1m → 100m</small></button>
     </div>
     <div id="mulNote"></div>
-  </div></div>
-  <button id="setOk">決定</button>
-  <button id="setNo" class="l">変えずにもどる</button>
-  <div class="card" style="margin-top:16px">
+  </div></div></div>
+  <div class="card sP" data-p="g">
     <h3>GPS（位置情報）</h3>
     <div class="mul two" id="gpsSel">
       <button data-g="1">使う<small>自動で測る</small></button>
@@ -428,7 +438,7 @@ button.dg{color:#b3261e!important;border-color:#e7b3af!important}
     </div>
     <p class="note" style="margin:8px 0 0">いる場所は、距離を測るためだけに使います。場所の記録は残らず、どこにも送りません。</p>
   </div>
-  <div class="card">
+  <div class="card sP" data-p="s">
     <h3>音とふるえ</h3>
     <div class="mul two" id="sndSel">
       <button data-s="1">音を鳴らす<small>効果音</small></button>
@@ -441,7 +451,7 @@ button.dg{color:#b3261e!important;border-color:#e7b3af!important}
     <button class="l" id="sndTest">音とふるえを試す</button>
     <p class="note" style="margin:8px 0 0">名所に着いた時・寄り道スポットを見つけた時・クイズの答え・スタンプなどで、短い音が鳴ります。iPhone は、Webアプリではふるえません。</p>
   </div>
-  <div class="card">
+  <div class="card sP" data-p="r">
     <h3>記録</h3>
     <button class="l" id="exp">控えを保存</button>
     <button class="l" id="impBtn">控えから戻す</button>
@@ -449,6 +459,8 @@ button.dg{color:#b3261e!important;border-color:#e7b3af!important}
     <button class="l dg" id="reset">記録をリセット</button>
     <input type="file" id="imp" accept=".json" class="hide">
   </div>
+  </div>
+  <div class="sfoot"><button class="l" id="setNo">変えずにもどる</button><button id="setOk">決定</button></div>
 </div></div>
 <div id="rsPop" class="hide"><div class="rs" role="alertdialog"><h3 id="rsT"></h3><p id="rsB"></p>
   <button id="rsNo">やめる</button><button id="rsYes"></button></div></div>
@@ -553,7 +565,7 @@ function yoDraw(){const o=yoGet();$("yoCnt").textContent=o.f.length;$("yoAll").t
 // 名所の豆知識（正本は tools/mame.json）
 const MAME={"日本橋": "橋のまん中に「日本国道路元標」がうめこまれていて、国道の距離はここから測ります。今の石の橋は1911年（明治44年）にできました。", "成田山新勝寺": "平安時代の940年に開かれた、千年以上の歴史をもつお寺です。初詣には、全国でも指おりの人が訪れます。", "川越 蔵造りの町並み": "町のシンボル「時の鐘」は、江戸時代から時を知らせてきた鐘。今も1日4回（6時・12時・15時・18時）鳴ります。", "偕楽園": "水戸藩主・徳川斉昭が造った庭園で、「民と偕（とも）に楽しむ」が名前の由来。約100品種・3,000本の梅が咲きます。", "日光東照宮": "徳川家康をまつる神社です。陽明門は、一日中見ていても飽きないことから「日暮（ひぐらし）の門」とも呼ばれます。", "草津温泉": "自然に湧き出るお湯の量は日本一といわれます。熱いお湯を長い板でかきまぜてさます「湯もみ」も名物です。", "鶴ヶ城": "幕末の戊辰戦争で、約1か月の籠城に耐えたお城です。天守の赤い瓦は、2011年に江戸時代の姿に戻されました。", "松島": "260あまりの島が浮かびます。日本三景のあと2つは、京都の天橋立と、広島の宮島です。", "蔵王の樹氷": "「アオモリトドマツ」という木に、雪と氷がはりついてできます。見ごろは1月から2月です。", "中尊寺金色堂": "1124年に、奥州藤原氏の藤原清衡が建てたお堂です。中には藤原氏4代のなきがらが眠っています。", "弘前城": "約50種・2,600本の桜があります。2015年には石垣を直すため、天守をそのまま約70m動かす「曳屋（ひきや）」が行われました。", "札幌市時計台": "もとは札幌農学校の演武場（体育館）です。塔の時計は1881年から、今も時を刻み続けています。", "男鹿のなまはげ": "「泣ぐ子はいねがー」と家々をまわる行事です。2018年に「来訪神」のひとつとして、ユネスコ無形文化遺産になりました。", "萬代橋": "今の橋は1929年にできた3代目で、国の重要文化財です。新潟県は、お米の収穫量が全国一の年が多い米どころです。", "善光寺": "宗派を問わず、だれでもお参りできるお寺です。まっ暗な床下の通路を歩き、極楽の錠前にふれる「お戒壇めぐり」があります。", "黒部ダム": "高さ186mは日本一です。1963年に、7年の難工事のすえに完成しました。映画「黒部の太陽」の舞台です。", "兼六園": "広さ・静けさ・人の技・古さ・水・ながめの6つを兼ね備えることから「兼六園」。毎年11月1日から雪吊りが始まります。", "恐竜博物館": "国内で見つかった恐竜の化石の多くが、福井県から出ています。「フクイラプトル」など、名前に福井がつく恐竜もいます。", "鳥取砂丘": "中国山地の砂が、川と海の風に運ばれてできました。「馬の背」と呼ばれる砂の丘は、高さが約47mあります。", "出雲大社": "旧暦の10月には全国の神さまが集まるので、出雲では「神無月」ではなく「神在月（かみありづき）」と呼びます。お参りは「二礼・四拍手・一礼」です。", "関門海峡": "下関では、ふぐを縁起よく「ふく（福）」と呼びます。海の下には、歩いて九州へ渡れるトンネル（約780m）があります。", "太宰府天満宮": "学問の神さま・菅原道真をまつります。本殿の前の梅は、道真をしたって京都から一晩で飛んできたという「飛梅（とびうめ）」です。", "吉野ヶ里遺跡": "弥生時代の、日本最大級の「環濠集落」（まわりを堀で囲んだむら）のあとです。", "大浦天主堂": "1865年にできた、今残っている日本でいちばん古い教会です。国宝に指定されています。", "熊本城": "1607年ごろ、加藤清正が築いたお城です。2016年の熊本地震で大きな被害を受け、天守は2021年に復旧しました。", "桜島": "もとは名前のとおり島でしたが、1914年の大噴火の溶岩で、大隅半島と陸続きになりました。桜島大根は世界一大きい大根です。", "首里城": "正面の「守礼門」は、二千円札の絵がらです。2000年に、琉球王国のグスクとして世界遺産になりました。", "青島": "まわりの「鬼の洗濯板」は、長い年月をかけて波に削られた岩です。島の亜熱帯の植物は、国の特別天然記念物です。", "別府温泉": "源泉の数も、お湯の湧き出る量も日本一です。「地獄めぐり」では、色や形のちがう7つの地獄を見てまわります。", "厳島神社": "海に立つ大鳥居は、高さ約16m。海の底に埋めずに、自分の重さで立っています。1996年に世界遺産になりました。", "道後温泉": "日本書紀にも登場する古い温泉です。夏目漱石の小説『坊っちゃん』にも出てきます。本館は国の重要文化財です。", "桂浜": "坂本龍馬の大きな像が、太平洋を見つめて立っています。民謡「よさこい節」で「月の名所は桂浜」と歌われます。", "鳴門の渦潮": "大きいものは直径20mにもなり、世界三大潮流のひとつです。春と秋の大潮のころが見ごろです。", "金刀比羅宮": "本宮までの石段は785段。いちばん奥の奥社までは1,368段あります。海の神さまとして、船乗りにあつく信仰されてきました。", "岡山後楽園": "岡山藩主・池田綱政が、1700年に完成させた庭園です。園内では、丹頂鶴も飼われています。", "姫路城": "1993年、奈良の法隆寺とともに、日本ではじめての世界遺産になりました。白い壁から「白鷺城（しらさぎじょう）」と呼ばれます。", "大阪城・道頓堀": "道頓堀は、江戸時代のはじめに安井道頓らが開いた堀（運河）です。大阪城は、豊臣秀吉が1583年に築きはじめました。", "高野山": "816年に、弘法大師・空海が開きました。奥之院までの約2kmの参道には、約20万基のお墓や供養塔が並びます。", "東大寺・奈良公園": "大仏さまの高さは約15m。奈良公園の鹿は国の天然記念物で、約1,300頭がくらしています。", "清水寺": "「清水の舞台」は、釘を使わずに木を組んで作られています。高さは約13m、4階建てのビルほどです。", "琵琶湖": "広さは滋賀県の約6分の1。約400万年前からある、世界でも指おりの古い湖です。", "伊勢神宮": "正式な名前は「神宮」です。20年に一度、社殿を新しく建て替える「式年遷宮」が、約1300年続いています。", "長良川の鵜飼": "1300年以上の歴史があります。鵜をあやつる鵜匠は、宮内庁の職員（宮内庁式部職鵜匠）です。", "名古屋城": "屋根の金のしゃちほこは、北がオス、南がメスの一対です。今の天守は、1959年に再建されました。", "三保の松原と富士山": "天女が羽衣を松にかけたという「羽衣伝説」の地です。2013年に、富士山の一部として世界文化遺産になりました。", "河口湖": "富士五湖のひとつで、風のない日は湖に富士山がうつる「逆さ富士」が見られます。山梨県は、ぶどうと桃の生産量が日本一です。", "横浜みなとみらい": "ランドマークタワーは高さ296m。1993年にできたときは、日本でいちばん高いビルでした。中華街は日本最大級です。"};
 const mame=s=>MAME[s[0]]?'<div class="mame"><small>💡 豆知識</small>'+esc(MAME[s[0]])+'</div>':"";
-const VER="1.15.0",VDAY="2026年12月18日"; // 公開のたびに publish.py が上げる。手で直さない
+const VER="1.16.0",VDAY="2026年12月18日"; // 公開のたびに publish.py が上げる。手で直さない
 const STN=47; // スタンプの絵がある数（先頭から）。残りは絵文字で出す
 const stI=x=>{const i=S0.indexOf(x);return i>=0&&i<STN?'<img class="sti" src="img/st-'+i+'.png" alt="">':x[4]};
 const LAND=[
@@ -846,9 +858,10 @@ $("hpV").onclick=()=>{helpEnd();tour(0)};
 // スタート地点
 $("stSel").innerHTML=S0.map((x,i)=>'<option value="'+i+'">'+x[1]+"："+x[0]+'</option>').join("");
 // トップ画面。はじめてのときは設定をここに出し、2回目からは「つづきから」
-function askStart(){const first=isNaN(startIdx);$("stPop").classList.toggle("first",first);
-  $("cvF").classList.toggle("hide",!first);$("cvNow").classList.toggle("hide",first);$("stSet").classList.toggle("hide",first);
-  if(first){$("cvF").appendChild($("form"));$("stSel").value=0;$("stOk").textContent="この設定で出発！"}
+// 初めての人も、まずはトップだけ。「旅をはじめる」を押したら設定（cvF）を出す
+function askStart(){const first=isNaN(startIdx);$("stPop").classList.remove("setup");$("stPop").classList.toggle("first",first);
+  $("cvF").classList.add("hide");$("cvNow").classList.toggle("hide",first);$("stSet").classList.toggle("hide",first);
+  if(first){$("cvF").appendChild($("form"));$("stSel").value=0;$("stOk").textContent="旅をはじめる"}
   else{const km=trip()+(wid!==null?dist/1000*mul:0),p=pos(km),n=S[p.wait?p.at:p.to];$("stOk").textContent=wid!==null?"歩く画面にもどる":km>0?"つづきから":"旅をはじめる";
     $("cvNow").innerHTML=(p.wait?"いまは <b>"+esc(n[0])+"</b>。次の行き先は🎲サイコロで決めます":"次は <b>"+esc(n[0])+"</b> まで あと <b>"+p.rest.toFixed(1)+" km</b>")+"<small>"+esc(S[JR.st][0])+"から出発 ・ 進み方 "+mul+"倍 ・ "+pts().toLocaleString()+"ポイント</small>"+(wid!==null?"<b>計測をつづけています</b>":"")}
   stShow();$("stPop").classList.remove("hide");$("stPop").scrollTop=0}
@@ -858,16 +871,21 @@ function stShow(){{const i=+$("stSel").value;$("goalF").innerHTML='<div class="e
   if(ch)$("stWarn").textContent="旅のとちゅうなので、出発地は変えられません。（リセットすると、選び直せます）"}
 function setStart(i){if(!isNaN(startIdx)&&JR.seq.length)return;startIdx=i;localStorage.setItem(SKEY,i);JR={st:i,seq:[]};jrSave();sel=-1}
 $("stSel").onchange=stShow;
-$("stOk").onclick=()=>{if(isNaN(startIdx))setStart(+$("stSel").value);
+$("stOk").onclick=()=>{if(isNaN(startIdx)&&$("cvF").classList.contains("hide")){$("cvF").classList.remove("hide");$("stPop").classList.add("setup");$("stPop").scrollTop=0;$("stOk").textContent="この設定で出発！";
+    $("instBtn").classList.add("hide");$("instHow").classList.add("hide");return}
+  if(isNaN(startIdx))setStart(+$("stSel").value);
   $("stPop").classList.add("hide");tab(wid!==null?"walk":"trip");render();mapHere();if(wid===null&&!localStorage.getItem(TKEY))tour(0);else if(wid===null&&localStorage.getItem(TKEY)==="b")tour(TB)};
 // 設定
 let mul0=1;
-function openSet(){mul0=mul;$("setF").appendChild($("form"));$("stSel").value=isNaN(startIdx)?0:startIdx;stShow();drawMul();gpsView();flush();if(wid===null)gpsCheck();else gpsMsg("ok","<b>いま自動で測っています</b>");$("gpsTest").disabled=wid!==null;
+function sTab(p){document.querySelectorAll("#sTabs button").forEach(b=>b.classList.toggle("on",b.dataset.p===p));
+  document.querySelectorAll("#setPop .sP").forEach(c=>c.classList.toggle("on",c.dataset.p.split(" ").includes(p)));$("form").classList.toggle("pa",p==="a");$("form").classList.toggle("pb",p==="b")}
+$("sTabs").onclick=e=>{const b=e.target.closest("button");if(b)sTab(b.dataset.p)};
+function openSet(p){sTab(typeof p==="string"?p:"a");mul0=mul;$("setF").appendChild($("form"));$("stSel").value=isNaN(startIdx)?0:startIdx;stShow();drawMul();gpsView();flush();if(wid===null)gpsCheck();else gpsMsg("ok","<b>いま自動で測っています</b>");$("gpsTest").disabled=wid!==null;
   $("undo").classList.toggle("hide",!localStorage.getItem(UKEY));$("setPop").classList.remove("hide");$("setPop").scrollTop=0}
 function closeSet(){$("setPop").classList.add("hide");render();mapHere();if(!$("stPop").classList.contains("hide"))askStart()}
 $("setOk").onclick=()=>{flush();if(+$("stSel").value!==startIdx)setStart(+$("stSel").value);closeSet()};
 $("setNo").onclick=()=>{flush();mul=mul0;localStorage.setItem(MKEY,mul);closeSet()};
-$("stSet").onclick=$("toSet").onclick=$("mulChg").onclick=openSet;$("toTop").onclick=$("homeBtn").onclick=()=>askStart();
+$("stSet").onclick=$("toSet").onclick=()=>openSet("a");$("mulChg").onclick=()=>openSet("b");$("toTop").onclick=$("homeBtn").onclick=()=>askStart();
 // 効果音（音のファイルは使わず、その場で作る）とふるえ
 const CHRK=()=>KEY+"-chr",chr=()=>localStorage.getItem(CHRK())==="f"?"f":"m";
 function chrView(){const c=chr();document.querySelectorAll("#chrSel button").forEach(b=>b.classList.toggle("on",b.dataset.c===c));$("me").classList.toggle("f",c==="f");$("tIc").classList.toggle("f",c==="f")}
