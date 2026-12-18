@@ -248,7 +248,15 @@ button.dg{color:#b3261e!important;border-color:#e7b3af!important}
 #tT{font-size:21px;font-weight:800;color:var(--p2);line-height:1.35}#tB{font-size:17px;line-height:1.55;margin-top:3px}#tB b{color:var(--p2)}
 #tN{width:100%;margin-top:10px;font-size:19px;padding:13px}
 #tF{display:flex;justify-content:space-between;align-items:center;margin-top:8px;font-size:14px;color:var(--m)}#tX{min-height:40px}
-@media(prefers-reduced-motion:reduce){#tHole,#tArr{animation:none!important}}
+/* 地図の上の「歩く人」：上半身はゆれて、足は前後に振る（てくてく） */
+#me{position:absolute;left:0;top:0;pointer-events:none;border-radius:50%;background:#fff;border:4px solid #004ea2;box-sizing:border-box;z-index:1;will-change:transform}
+#me i{position:absolute;inset:3%;background:url(img/walk-m.png) 0 0/400% 100% no-repeat;animation:mWalk .9s steps(4) infinite}
+#me.r i{transform:scaleX(-1)}#me.f i,.chI.f{background-image:url(img/walk-f.png)}#me.go i{animation-duration:.6s}
+@keyframes mWalk{from{background-position-x:0%}to{background-position-x:133.333%}}
+.chI{display:inline-block;width:56px;height:56px;background:url(img/walk-m.png) 0 0/400% 100% no-repeat;vertical-align:middle}
+#chrSel button{font-size:20px}#chrSel .chI{display:block;margin:0 auto 2px}
+#tBox .tw .chI{width:58px;height:58px;flex:none}#popE .chI{width:100px;height:100px;animation:mWalk .9s steps(4) infinite}
+@media(prefers-reduced-motion:reduce){#tHole,#tArr,#me i,#popE .chI{animation:none!important}}
 </style>
 </head>
 <body>
@@ -268,6 +276,7 @@ button.dg{color:#b3261e!important;border-color:#e7b3af!important}
   <button id="diceT" class="hide">🎲 サイコロで次の行き先を決める</button>
   <div id="mapBox">
     <canvas id="map" role="img" aria-label="旅の地図"></canvas>
+    <div id="me" class="hide" aria-hidden="true"><i></i></div>
     <div class="mt"><button id="mHere">いまの場所</button><button id="mAll">日本全体</button></div>
     <div class="mb" style="bottom:22px"><button id="mIn" aria-label="地図を大きく">＋</button><button id="mOut" aria-label="地図を小さく">−</button></div>
     <div id="mapC">地図 <a href="https://maps.gsi.go.jp/development/ichiran.html" target="_blank" rel="noopener">地理院タイル</a>｜道 <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">© OpenStreetMap</a></div>
@@ -370,7 +379,7 @@ button.dg{color:#b3261e!important;border-color:#e7b3af!important}
   <button class="x" id="hpX">とじる</button>
 </div></div>
 <div id="tour" class="hide"><div id="tHole"></div><div id="tArr"></div>
-  <div id="tBox" role="dialog" aria-live="polite"><div class="tw"><img src="img/ic-walk.png" alt=""><div><div id="tT"></div><div id="tB"></div></div></div>
+  <div id="tBox" role="dialog" aria-live="polite"><div class="tw"><i class="chI" id="tIc"></i><div><div id="tT"></div><div id="tB"></div></div></div>
     <button id="tN"></button><div id="tF"><span id="tC"></span><button class="x" id="tX">案内をやめる</button></div></div></div>
 
 <div id="stPop" class="hide">
@@ -391,6 +400,8 @@ button.dg{color:#b3261e!important;border-color:#e7b3af!important}
     <div class="fl">出発する場所</div>
     <select id="stSel" aria-label="出発する場所"></select>
     <div class="goal" id="goalF"></div>
+    <div class="fl">いっしょに歩く人</div>
+    <div class="mul two" id="chrSel"><button data-c="m"><i class="chI m"></i>男性</button><button data-c="f"><i class="chI f"></i>女性</button></div>
     <div id="stWarn" class="hide"></div>
     <div class="fl">旅の進み方</div>
     <div class="mul" id="mul">
@@ -539,7 +550,7 @@ function yoDraw(){const o=yoGet();$("yoCnt").textContent=o.f.length;$("yoAll").t
 // 名所の豆知識（正本は tools/mame.json）
 const MAME={"日本橋": "橋のまん中に「日本国道路元標」がうめこまれていて、国道の距離はここから測ります。今の石の橋は1911年（明治44年）にできました。", "成田山新勝寺": "平安時代の940年に開かれた、千年以上の歴史をもつお寺です。初詣には、全国でも指おりの人が訪れます。", "川越 蔵造りの町並み": "町のシンボル「時の鐘」は、江戸時代から時を知らせてきた鐘。今も1日4回（6時・12時・15時・18時）鳴ります。", "偕楽園": "水戸藩主・徳川斉昭が造った庭園で、「民と偕（とも）に楽しむ」が名前の由来。約100品種・3,000本の梅が咲きます。", "日光東照宮": "徳川家康をまつる神社です。陽明門は、一日中見ていても飽きないことから「日暮（ひぐらし）の門」とも呼ばれます。", "草津温泉": "自然に湧き出るお湯の量は日本一といわれます。熱いお湯を長い板でかきまぜてさます「湯もみ」も名物です。", "鶴ヶ城": "幕末の戊辰戦争で、約1か月の籠城に耐えたお城です。天守の赤い瓦は、2011年に江戸時代の姿に戻されました。", "松島": "260あまりの島が浮かびます。日本三景のあと2つは、京都の天橋立と、広島の宮島です。", "蔵王の樹氷": "「アオモリトドマツ」という木に、雪と氷がはりついてできます。見ごろは1月から2月です。", "中尊寺金色堂": "1124年に、奥州藤原氏の藤原清衡が建てたお堂です。中には藤原氏4代のなきがらが眠っています。", "弘前城": "約50種・2,600本の桜があります。2015年には石垣を直すため、天守をそのまま約70m動かす「曳屋（ひきや）」が行われました。", "札幌市時計台": "もとは札幌農学校の演武場（体育館）です。塔の時計は1881年から、今も時を刻み続けています。", "男鹿のなまはげ": "「泣ぐ子はいねがー」と家々をまわる行事です。2018年に「来訪神」のひとつとして、ユネスコ無形文化遺産になりました。", "萬代橋": "今の橋は1929年にできた3代目で、国の重要文化財です。新潟県は、お米の収穫量が全国一の年が多い米どころです。", "善光寺": "宗派を問わず、だれでもお参りできるお寺です。まっ暗な床下の通路を歩き、極楽の錠前にふれる「お戒壇めぐり」があります。", "黒部ダム": "高さ186mは日本一です。1963年に、7年の難工事のすえに完成しました。映画「黒部の太陽」の舞台です。", "兼六園": "広さ・静けさ・人の技・古さ・水・ながめの6つを兼ね備えることから「兼六園」。毎年11月1日から雪吊りが始まります。", "恐竜博物館": "国内で見つかった恐竜の化石の多くが、福井県から出ています。「フクイラプトル」など、名前に福井がつく恐竜もいます。", "鳥取砂丘": "中国山地の砂が、川と海の風に運ばれてできました。「馬の背」と呼ばれる砂の丘は、高さが約47mあります。", "出雲大社": "旧暦の10月には全国の神さまが集まるので、出雲では「神無月」ではなく「神在月（かみありづき）」と呼びます。お参りは「二礼・四拍手・一礼」です。", "関門海峡": "下関では、ふぐを縁起よく「ふく（福）」と呼びます。海の下には、歩いて九州へ渡れるトンネル（約780m）があります。", "太宰府天満宮": "学問の神さま・菅原道真をまつります。本殿の前の梅は、道真をしたって京都から一晩で飛んできたという「飛梅（とびうめ）」です。", "吉野ヶ里遺跡": "弥生時代の、日本最大級の「環濠集落」（まわりを堀で囲んだむら）のあとです。", "大浦天主堂": "1865年にできた、今残っている日本でいちばん古い教会です。国宝に指定されています。", "熊本城": "1607年ごろ、加藤清正が築いたお城です。2016年の熊本地震で大きな被害を受け、天守は2021年に復旧しました。", "桜島": "もとは名前のとおり島でしたが、1914年の大噴火の溶岩で、大隅半島と陸続きになりました。桜島大根は世界一大きい大根です。", "首里城": "正面の「守礼門」は、二千円札の絵がらです。2000年に、琉球王国のグスクとして世界遺産になりました。", "青島": "まわりの「鬼の洗濯板」は、長い年月をかけて波に削られた岩です。島の亜熱帯の植物は、国の特別天然記念物です。", "別府温泉": "源泉の数も、お湯の湧き出る量も日本一です。「地獄めぐり」では、色や形のちがう7つの地獄を見てまわります。", "厳島神社": "海に立つ大鳥居は、高さ約16m。海の底に埋めずに、自分の重さで立っています。1996年に世界遺産になりました。", "道後温泉": "日本書紀にも登場する古い温泉です。夏目漱石の小説『坊っちゃん』にも出てきます。本館は国の重要文化財です。", "桂浜": "坂本龍馬の大きな像が、太平洋を見つめて立っています。民謡「よさこい節」で「月の名所は桂浜」と歌われます。", "鳴門の渦潮": "大きいものは直径20mにもなり、世界三大潮流のひとつです。春と秋の大潮のころが見ごろです。", "金刀比羅宮": "本宮までの石段は785段。いちばん奥の奥社までは1,368段あります。海の神さまとして、船乗りにあつく信仰されてきました。", "岡山後楽園": "岡山藩主・池田綱政が、1700年に完成させた庭園です。園内では、丹頂鶴も飼われています。", "姫路城": "1993年、奈良の法隆寺とともに、日本ではじめての世界遺産になりました。白い壁から「白鷺城（しらさぎじょう）」と呼ばれます。", "大阪城・道頓堀": "道頓堀は、江戸時代のはじめに安井道頓らが開いた堀（運河）です。大阪城は、豊臣秀吉が1583年に築きはじめました。", "高野山": "816年に、弘法大師・空海が開きました。奥之院までの約2kmの参道には、約20万基のお墓や供養塔が並びます。", "東大寺・奈良公園": "大仏さまの高さは約15m。奈良公園の鹿は国の天然記念物で、約1,300頭がくらしています。", "清水寺": "「清水の舞台」は、釘を使わずに木を組んで作られています。高さは約13m、4階建てのビルほどです。", "琵琶湖": "広さは滋賀県の約6分の1。約400万年前からある、世界でも指おりの古い湖です。", "伊勢神宮": "正式な名前は「神宮」です。20年に一度、社殿を新しく建て替える「式年遷宮」が、約1300年続いています。", "長良川の鵜飼": "1300年以上の歴史があります。鵜をあやつる鵜匠は、宮内庁の職員（宮内庁式部職鵜匠）です。", "名古屋城": "屋根の金のしゃちほこは、北がオス、南がメスの一対です。今の天守は、1959年に再建されました。", "三保の松原と富士山": "天女が羽衣を松にかけたという「羽衣伝説」の地です。2013年に、富士山の一部として世界文化遺産になりました。", "河口湖": "富士五湖のひとつで、風のない日は湖に富士山がうつる「逆さ富士」が見られます。山梨県は、ぶどうと桃の生産量が日本一です。", "横浜みなとみらい": "ランドマークタワーは高さ296m。1993年にできたときは、日本でいちばん高いビルでした。中華街は日本最大級です。"};
 const mame=s=>MAME[s[0]]?'<div class="mame"><small>💡 豆知識</small>'+esc(MAME[s[0]])+'</div>':"";
-const VER="1.13.0",VDAY="2026年12月18日"; // 公開のたびに publish.py が上げる。手で直さない
+const VER="1.14.0",VDAY="2026年12月18日"; // 公開のたびに publish.py が上げる。手で直さない
 const STN=47; // スタンプの絵がある数（先頭から）。残りは絵文字で出す
 const stI=x=>{const i=S0.indexOf(x);return i>=0&&i<STN?'<img class="sti" src="img/st-'+i+'.png" alt="">':x[4]};
 const LAND=[
@@ -685,7 +696,7 @@ function result(b,a,km,ev){
   if(km>0)H+='<div class="evc"><small>今日のできごと</small>'+ev[0]+" "+esc(ev[1])+'</div>';
   if(km>0)H+='<div class="ptl">歩いたぶん <b>+'+Math.round(km*100).toLocaleString()+'</b> ポイント<br>（合計 '+pts().toLocaleString()+' ポイント）</div>';
   setPh($("popPh"),n>0&&!lapDone?s[0]:"");$("popE").classList.toggle("hide",n>0&&!lapDone&&!!PHOTO[s[0]]);
-  $("popE").innerHTML=E==="🏃"?'<img src="img/ic-walk.png" alt="">':E;$("popT").textContent=T;$("popS").innerHTML=H;$("popOk").textContent=popDice?"🎲 サイコロをふる":n>0?"やったー！":"つぎも行くぞ";
+  $("popE").innerHTML=E==="🏃"?'<i class="chI '+chr()+'"></i>':E;$("popT").textContent=T;$("popS").innerHTML=H;$("popOk").textContent=popDice?"🎲 サイコロをふる":n>0?"やったー！":"つぎも行くぞ";
   const pop=$("pop");pop.querySelectorAll(".cf").forEach(e=>e.remove());
   if(n>0){const em=["🌸","✨","🎉","💮","⭐",s[4]];
   for(let k=0;k<22;k++){const e=document.createElement("span");e.className="cf";e.textContent=em[k%em.length];
@@ -756,8 +767,9 @@ function paint(){if(!mw)return;const s=256*2**V.z,X=x=>(x-V.x)*s+mw/2,Y=y=>(y-V.
     const R=i===ni?(far?14:21):far?4.5:17;cx.beginPath();cx.arc(x,y,R,0,7);cx.fillStyle=far&&i!==ni?(on?"#ffd24a":"#fff"):"#fff";cx.fill();
     cx.strokeStyle=i===ni?"#ffb300":on?"#004ea2":"#86b0dc";cx.lineWidth=i===ni?3.5:far?1.6:2.5;cx.stroke();
     if(!far||i===ni){const m=img("img/st-"+i+".png");if(m.complete&&m.naturalWidth){cx.globalAlpha=on||i===ni?1:.45;const d=R*1.5;cx.drawImage(m,x-d/2,y-d/2,d,d);cx.globalAlpha=1}}}
-  const x=X(p.x),y=Y(p.y);cx.beginPath();const w2=far?17:23;cx.arc(x,y,w2,0,7);cx.fillStyle="#fff";cx.fill();cx.strokeStyle="#004ea2";cx.lineWidth=far?3:4;cx.stroke();
-  const m=img("img/ic-walk.png");if(m.complete&&m.naturalWidth)cx.drawImage(m,x-w2*.78,y-w2*.78,w2*1.56,w2*1.56)}
+  const x=X(p.x),y=Y(p.y),w2=far?17:23;
+  const mE=$("me"),D=w2*2;mE.classList.toggle("hide",x<-D||y<-D||x>mw+D||y>mh+D);mE.classList.toggle("go",wid!==null);if(!p.wait){const g=p.g,k=Math.min(p.k,g.p.length-1),dx=g.p[k][0]-g.p[k-1][0];if(Math.abs(dx)>1e-9)mE.classList.toggle("r",dx>0)}   // 絵は左向き。右へ進むときは左右反転
+  mE.style.width=mE.style.height=D+"px";mE.style.borderWidth=(far?3:4)+"px";mE.style.transform="translate("+(x-w2)+"px,"+(y-w2)+"px)"}
 {const pt=new Map();let mv=0,lastT=0,d0=0;const at=e=>{const b=cv.getBoundingClientRect();return[e.clientX-b.left,e.clientY-b.top]};
   cv.onpointerdown=e=>{cv.setPointerCapture(e.pointerId);if(!pt.size)mv=0;pt.set(e.pointerId,at(e));d0=0};
   cv.onpointermove=e=>{if(!pt.has(e.pointerId))return;const o=pt.get(e.pointerId),q=at(e),s=256*2**V.z;pt.set(e.pointerId,q);
@@ -854,6 +866,8 @@ $("setOk").onclick=()=>{flush();if(+$("stSel").value!==startIdx)setStart(+$("stS
 $("setNo").onclick=()=>{flush();mul=mul0;localStorage.setItem(MKEY,mul);closeSet()};
 $("stSet").onclick=$("toSet").onclick=$("mulChg").onclick=openSet;$("toTop").onclick=$("homeBtn").onclick=()=>askStart();
 // 効果音（音のファイルは使わず、その場で作る）とふるえ
+const CHRK=()=>KEY+"-chr",chr=()=>localStorage.getItem(CHRK())==="f"?"f":"m";
+function chrView(){const c=chr();document.querySelectorAll("#chrSel button").forEach(b=>b.classList.toggle("on",b.dataset.c===c));$("me").classList.toggle("f",c==="f");$("tIc").classList.toggle("f",c==="f")}
 const SNDK=()=>KEY+"-snd",VIBK=()=>KEY+"-vib";let actx=null;
 const sndOn=()=>localStorage.getItem(SNDK())!=="0",vibOn=()=>localStorage.getItem(VIBK())!=="0";
 function auUnlock(){try{if(!actx)actx=new(window.AudioContext||window.webkitAudioContext)();if(actx.state==="suspended")actx.resume()}catch(e){}}
@@ -991,10 +1005,11 @@ $("cTipX").onclick=()=>$("cTip").classList.add("hide");
 $("cTipB").onclick=ev=>{const b=ev.target.closest("button"),e=$("cTip");if(!b)return;const ok=b.dataset.a===e.dataset.a;
   sfx(ok?"ok":"ng");$("cTipB").classList.add("hide");$("cTipT").innerHTML='<b class="'+(ok?"ok":"ng")+'">'+(ok?"⭕ 正解！":"ざんねん！")+'</b> 答えは「'+(e.dataset.a==="o"?"○":"×")+'」。'+esc($("cTipT").dataset.t);
   clearTimeout(tipT);tipT=setTimeout(()=>e.classList.add("hide"),25000)};
+$("chrSel").onclick=e=>{const b=e.target.closest("button");if(!b)return;localStorage.setItem(CHRK(),b.dataset.c);chrView();sfx("pon")};
 $("sndSel").onclick=e=>{const b=e.target.closest("button");if(!b)return;localStorage.setItem(SNDK(),b.dataset.s);sndView();if(b.dataset.s==="1")sfx("pon")};
 $("vibSel").onclick=e=>{const b=e.target.closest("button");if(!b)return;localStorage.setItem(VIBK(),b.dataset.v);sndView();if(b.dataset.v==="1"&&navigator.vibrate)navigator.vibrate(100)};
 $("sndTest").onclick=()=>sfx("arrive");
-sndView();gpsView();render();sizeMap();showGps();
+sndView();chrView();gpsView();render();sizeMap();showGps();
 if(wid!==null)tab("walk");else askStart();
 </script>
 </body>
