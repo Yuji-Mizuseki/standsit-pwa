@@ -404,6 +404,19 @@ button.dg{color:#b3261e!important;border-color:#e7b3af!important}
     <p class="note" style="margin:8px 0 0">いる場所は、距離を測るためだけに使います。場所の記録は残らず、どこにも送りません。</p>
   </div>
   <div class="card">
+    <h3>音とふるえ</h3>
+    <div class="mul two" id="sndSel">
+      <button data-s="1">音を鳴らす<small>効果音</small></button>
+      <button data-s="0">鳴らさない</button>
+    </div>
+    <div class="mul two" id="vibSel" style="margin-top:8px">
+      <button data-v="1">ふるえる<small>名所に着いた時など</small></button>
+      <button data-v="0">ふるえない</button>
+    </div>
+    <button class="l" id="sndTest">音とふるえを試す</button>
+    <p class="note" style="margin:8px 0 0">名所に着いた時・寄り道スポットを見つけた時・クイズの答え・スタンプなどで、短い音が鳴ります。iPhone は、Webアプリではふるえません。</p>
+  </div>
+  <div class="card">
     <h3>記録</h3>
     <button class="l" id="exp">控えを保存</button>
     <button class="l" id="impBtn">控えから戻す</button>
@@ -483,7 +496,7 @@ function tipShow(){if(!$("tour").classList.contains("hide"))return; // 案内の
   const i=(+localStorage.getItem(TIPK())||0)%CTIP.length;localStorage.setItem(TIPK(),i+1);
   const c=CTIP[i],e=$("cTip");e.dataset.a=c.a||"";$("cTipH").textContent=c.q?"❓ コラーゲン クイズ":"💡 コラーゲンの豆知識";
   $("cTipQ").textContent=c.q||"";$("cTipB").classList.toggle("hide",!c.q);$("cTipT").textContent=c.q?"":c.t;$("cTipT").dataset.t=c.t;
-  e.classList.add("hide");void e.offsetWidth;e.classList.remove("hide");clearTimeout(tipT);tipT=setTimeout(()=>e.classList.add("hide"),c.q?90000:25000)}
+  e.classList.add("hide");void e.offsetWidth;e.classList.remove("hide");sfx("tip");clearTimeout(tipT);tipT=setTimeout(()=>e.classList.add("hide"),c.q?90000:25000)}
 // 寄り道スポット（正本は tools/yorimichi_cand.json → tools/make_yorimichi.py で道に当てたもの）。[道の番号, 道の中の位置0〜1, 名前, 県, 緯度, 経度, 絵, 説明]
 const YORI=[[0, 0.2289, "柴又帝釈天", "東京都", 35.7585, 139.8775, "🍡", "映画「男はつらいよ」の寅さんの町。参道の草だんごが名物です。"], [0, 0.8302, "国立歴史民俗博物館", "千葉県", 35.7225, 140.2219, "🏺", "日本の歴史と暮らしを、大昔から今まで見られる国立の博物館です。"], [1, 0.8321, "鉄道博物館", "埼玉県", 35.9218, 139.6176, "🚂", "本物の機関車や新幹線がずらりと並ぶ、鉄道の博物館です。"], [2, 0.1648, "岩槻 人形の町", "埼玉県", 35.9495, 139.6935, "🎎", "岩槻は江戸時代から続く、ひな人形づくりの町です。"], [3, 0.1779, "笠間稲荷神社", "茨城県", 36.3855, 140.2588, "🦊", "日本三大稲荷の一つともいわれる神社。秋の菊まつりが有名です。"], [3, 0.7101, "大谷資料館", "栃木県", 36.6013, 139.8253, "🪨", "大谷石を掘り出したあとの、地下の大きな空間。夏でもひんやりしています。"], [5, 0.4913, "結城 紬の町", "茨城県", 36.3053, 139.8766, "🧵", "結城紬（ゆうきつむぎ）は、ユネスコの無形文化遺産に登録された絹織物です。"], [5, 0.5624, "宇都宮の餃子像", "栃木県", 36.5592, 139.8985, "🥟", "宇都宮駅前には、ギョーザの皮に包まれたビーナスの石像があります。"], [5, 0.9122, "大内宿", "福島県", 37.3333, 139.8611, "🏘️", "かやぶき屋根の家が並ぶ宿場町。ねぎ1本で食べる「ねぎそば」が名物です。"], [6, 0.1191, "野口英世記念館", "福島県", 37.5622, 140.0975, "🩺", "野口英世が生まれた家が、そのまま残されています。"], [6, 0.1451, "猪苗代湖", "福島県", 37.48, 140.1, "🦢", "日本で4番目に大きな湖。冬には白鳥がやってきます。"], [7, 0.2643, "瑞鳳殿", "宮城県", 38.2522, 140.8822, "⚜️", "伊達政宗がねむる霊屋（おたまや）。きらびやかな色が目をひきます。"], [8, 0.8976, "厳美渓の空飛ぶだんご", "岩手県", 38.9508, 141.0446, "🍡", "かごにお金を入れて板をたたくと、だんごが綱をつたって空から届きます。"], [9, 0.3433, "盛岡の石割桜", "岩手県", 39.7036, 141.1509, "🌸", "大きな岩を割って生えている桜。毎年春に花を咲かせます。"], [9, 0.3452, "小岩井農場", "岩手県", 39.7553, 141.0003, "🐄", "明治時代にできた、とても広い民間の農場です。"], [10, 0.1032, "奥入瀬渓流", "青森県", 40.57, 140.95, "🍃", "十和田湖から流れ出る渓流。苔むした岩と滝が続きます。"], [10, 0.3516, "恐山", "青森県", 41.3275, 141.0897, "🙏", "日本三大霊場の一つといわれる山。硫黄のにおいがただよいます。"], [10, 0.4184, "大間崎", "青森県", 41.5434, 140.9122, "🐟", "本州のいちばん北の端。マグロの町として知られます。"], [10, 0.4998, "五稜郭", "北海道", 41.7969, 140.7569, "⭐", "上から見ると星の形をした、西洋式の城のあとです。"], [10, 0.5441, "大沼公園", "北海道", 41.98, 140.67, "🛶", "駒ヶ岳を背に、湖に小さな島がたくさん浮かぶ景色です。"], [10, 0.6458, "八雲 木彫りの熊", "北海道", 42.255, 140.27, "🐻", "八雲町は、木彫りの熊の発祥の地といわれます。"], [10, 0.7087, "長万部のかにめし", "北海道", 42.515, 140.374, "🦀", "かにめしの駅弁で知られる町です。"], [10, 0.7892, "昭和新山", "北海道", 42.5433, 140.8642, "🌋", "昭和の時代に、畑がもり上がってできた山。郵便局長さんが観察を記録しました。"], [10, 0.817, "洞爺湖", "北海道", 42.6, 140.85, "🏞️", "真ん中に島が浮かぶ、まるい形の湖です。"], [10, 0.8638, "羊蹄山", "北海道", 42.8267, 140.8114, "🗻", "形が富士山に似ていて「蝦夷富士」と呼ばれる山です。"], [12, 0.3243, "象潟", "秋田県", 39.2153, 139.9026, "🏝️", "松尾芭蕉も訪れた景勝地。昔は海の島々でしたが、地震で陸になりました。"], [12, 0.4292, "山居倉庫", "山形県", 38.9126, 139.8378, "🌾", "明治時代に建てられた米の倉庫。ケヤキ並木が日よけになっています。"], [13, 0.9796, "小布施", "長野県", 36.6975, 138.3178, "🌰", "栗と葛飾北斎で知られる町。栗のお菓子が名物です。"], [15, 0.8223, "高岡大仏", "富山県", 36.7466, 137.0167, "🙏", "高岡の銅器づくりの技でつくられた、銅の大仏さまです。"], [16, 0.646, "東尋坊", "福井県", 36.2376, 136.1253, "🌊", "海に面した岩の柱が、ずらりと並ぶがけです。"], [16, 0.8598, "永平寺", "福井県", 36.0556, 136.3553, "🧘", "曹洞宗の大本山。いまも、お坊さんたちが修行をしています。"], [17, 0.8343, "余部鉄橋", "兵庫県", 35.6542, 134.5578, "🌁", "海辺の谷にかかる高い鉄道橋。昔の橋の一部が展望台になっています。"], [18, 0.6957, "水木しげるロード", "鳥取県", 35.5446, 133.2316, "👻", "妖怪のブロンズ像が、170体以上並ぶ通りです。"], [18, 0.7014, "足立美術館", "島根県", 35.38, 133.1936, "🖼️", "海外の専門誌で、庭園日本一に何年も続けて選ばれている美術館です。"], [19, 0.1231, "石見銀山", "島根県", 35.1069, 132.4378, "⛏️", "かつて世界の銀の多くを産んだといわれる銀山。世界遺産です。"], [19, 0.4957, "錦帯橋", "山口県", 34.1675, 132.1781, "🌉", "5つのアーチが連なる、木でできた橋です。"], [19, 0.7993, "宇佐神宮", "大分県", 33.5267, 131.3747, "⛩️", "全国に4万あまりある八幡さまの、総本宮です。"], [20, 0.1982, "小倉城", "福岡県", 33.8847, 130.8742, "🏯", "宮本武蔵と佐々木小次郎の決闘の舞台、巌流島も近い城下町です。"], [22, 0.3795, "武雄温泉 楼門", "佐賀県", 33.195, 130.0138, "🏮", "竜宮城のような朱色の門。東京駅をつくった辰野金吾の設計です。"], [23, 0.647, "雲仙地獄", "長崎県", 32.7372, 130.2614, "♨️", "白い湯けむりがもくもく上がる、雲仙温泉の地獄めぐりです。"], [24, 0.4138, "人吉 青井阿蘇神社", "熊本県", 32.2133, 130.76, "⛩️", "かやぶき屋根の社殿が、国宝に指定されている神社です。"], [25, 0.5215, "奄美のマングローブ", "鹿児島県", 28.25, 129.4, "🌴", "カヌーで、マングローブの林の中を進むことができます。"], [25, 0.8071, "百合ヶ浜", "鹿児島県", 27.03, 128.45, "🏖️", "与論島の沖。潮が引いたときだけ、海の真ん中に白い砂浜が現れます。"], [25, 0.8908, "美ら海水族館", "沖縄県", 26.694, 127.878, "🐋", "ジンベエザメが泳ぐ、大きな水槽で知られる水族館です。"], [26, 0.0396, "万座毛", "沖縄県", 26.505, 127.85, "🐘", "象の鼻のような形をした、海辺の岩のがけです。"], [30, 0.0723, "砥部焼の里", "愛媛県", 33.74, 132.79, "🍶", "白い地に藍色の絵が入った、ぽってりとした焼き物の町です。"], [30, 0.659, "仁淀川", "高知県", 33.54, 133.2, "💧", "「仁淀ブルー」と呼ばれる、すき通った青い川です。"], [31, 0.0424, "はりまや橋", "高知県", 33.5606, 133.5428, "🌉", "よさこい節に歌われた、高知の町なかの小さな橋です。"], [31, 0.3597, "大歩危", "徳島県", 33.8517, 133.78, "🛶", "吉野川がけずった、美しい渓谷。遊覧船で川下りができます。"], [31, 0.4135, "祖谷のかずら橋", "徳島県", 33.876, 133.835, "🌿", "シラクチカズラというつるで編んだ、ゆれる吊り橋です。"], [31, 0.7, "脇町 うだつの町並み", "徳島県", 34.068, 134.15, "🏠", "「うだつが上がらない」の、うだつ（防火の壁）が並ぶ町並みです。"], [31, 0.9814, "大塚国際美術館", "徳島県", 34.2256, 134.6013, "🖼️", "世界の名画を、焼き物の板で原寸大に再現した美術館です。"], [32, 0.9962, "善通寺", "香川県", 34.2246, 133.7738, "🙏", "弘法大師（空海）が生まれた地にある、大きなお寺です。"], [33, 0.262, "瀬戸大橋", "香川県", 34.3678, 133.8217, "🌉", "本州と四国を結ぶ、鉄道と道路の2階建ての橋です。"], [33, 0.3689, "栗林公園", "香川県", 34.3298, 134.0446, "🌲", "松の手入れが見事な、国の特別名勝の庭園です。"], [33, 0.4362, "屋島", "香川県", 34.358, 134.103, "⛰️", "源平の合戦の舞台。屋根のような形をした台地です。"], [35, 0.4368, "明石の子午線", "兵庫県", 34.6496, 134.9931, "🕛", "日本の時刻の基準、東経135度の線が通る町です。"], [38, 0.6311, "宇治 平等院", "京都府", 34.8893, 135.8077, "🪙", "10円玉に描かれているお寺。鳳凰堂の姿が池に映ります。"], [40, 0.5453, "関宿", "三重県", 34.853, 136.392, "🏮", "東海道の宿場町の家並みが、約1.8kmにわたって残っています。"], [43, 0.4507, "浜名湖", "静岡県", 34.75, 137.6, "🐟", "うなぎの養殖で知られる湖です。"], [44, 0.593, "白糸の滝", "静岡県", 35.3125, 138.5878, "💧", "富士山の雪どけ水が、岩のすき間から絹糸のように流れ出る滝です。"]];const YK=()=>KEY+"-yori";
 function yoGet(){try{return JSON.parse(localStorage.getItem(YK()))||{f:[],last:null}}catch(e){return{f:[],last:null}}}
@@ -497,7 +510,7 @@ function yoSync(){const o=yoGet(),tt=trip();
   o.last=tt;nw.forEach(y=>o.f.push(y[2]));localStorage.setItem(YK(),JSON.stringify(o));
   if(nw.length&&$("tour").classList.contains("hide")){const y=nw[nw.length-1],e=$("cTip");e.dataset.k="y";e.dataset.a="";
     $("cTipH").textContent="🔍 寄り道スポットを見つけました！";$("cTipQ").textContent=y[6]+" "+y[2]+"（"+y[3]+"）";$("cTipB").classList.add("hide");
-    $("cTipT").textContent=y[7]+(nw.length>1?"（ほか"+(nw.length-1)+"か所。「スタンプ」で見られます）":"");
+    sfx("yori");$("cTipT").textContent=y[7]+(nw.length>1?"（ほか"+(nw.length-1)+"か所。「スタンプ」で見られます）":"");
     e.classList.add("hide");void e.offsetWidth;e.classList.remove("hide");clearTimeout(tipT);tipT=setTimeout(()=>e.classList.add("hide"),30000)}}
 function yoDraw(){const o=yoGet();$("yoCnt").textContent=o.f.length;$("yoAll").textContent=YORI.length;
   const fs=YORI.filter(y=>o.f.includes(y[2]));
@@ -506,7 +519,7 @@ function yoDraw(){const o=yoGet();$("yoCnt").textContent=o.f.length;$("yoAll").t
 // 名所の豆知識（正本は tools/mame.json）
 const MAME={"日本橋": "橋のまん中に「日本国道路元標」がうめこまれていて、国道の距離はここから測ります。今の石の橋は1911年（明治44年）にできました。", "成田山新勝寺": "平安時代の940年に開かれた、千年以上の歴史をもつお寺です。初詣には、全国でも指おりの人が訪れます。", "川越 蔵造りの町並み": "町のシンボル「時の鐘」は、江戸時代から時を知らせてきた鐘。今も1日4回（6時・12時・15時・18時）鳴ります。", "偕楽園": "水戸藩主・徳川斉昭が造った庭園で、「民と偕（とも）に楽しむ」が名前の由来。約100品種・3,000本の梅が咲きます。", "日光東照宮": "徳川家康をまつる神社です。陽明門は、一日中見ていても飽きないことから「日暮（ひぐらし）の門」とも呼ばれます。", "草津温泉": "自然に湧き出るお湯の量は日本一といわれます。熱いお湯を長い板でかきまぜてさます「湯もみ」も名物です。", "鶴ヶ城": "幕末の戊辰戦争で、約1か月の籠城に耐えたお城です。天守の赤い瓦は、2011年に江戸時代の姿に戻されました。", "松島": "260あまりの島が浮かびます。日本三景のあと2つは、京都の天橋立と、広島の宮島です。", "蔵王の樹氷": "「アオモリトドマツ」という木に、雪と氷がはりついてできます。見ごろは1月から2月です。", "中尊寺金色堂": "1124年に、奥州藤原氏の藤原清衡が建てたお堂です。中には藤原氏4代のなきがらが眠っています。", "弘前城": "約50種・2,600本の桜があります。2015年には石垣を直すため、天守をそのまま約70m動かす「曳屋（ひきや）」が行われました。", "札幌市時計台": "もとは札幌農学校の演武場（体育館）です。塔の時計は1881年から、今も時を刻み続けています。", "男鹿のなまはげ": "「泣ぐ子はいねがー」と家々をまわる行事です。2018年に「来訪神」のひとつとして、ユネスコ無形文化遺産になりました。", "萬代橋": "今の橋は1929年にできた3代目で、国の重要文化財です。新潟県は、お米の収穫量が全国一の年が多い米どころです。", "善光寺": "宗派を問わず、だれでもお参りできるお寺です。まっ暗な床下の通路を歩き、極楽の錠前にふれる「お戒壇めぐり」があります。", "黒部ダム": "高さ186mは日本一です。1963年に、7年の難工事のすえに完成しました。映画「黒部の太陽」の舞台です。", "兼六園": "広さ・静けさ・人の技・古さ・水・ながめの6つを兼ね備えることから「兼六園」。毎年11月1日から雪吊りが始まります。", "恐竜博物館": "国内で見つかった恐竜の化石の多くが、福井県から出ています。「フクイラプトル」など、名前に福井がつく恐竜もいます。", "鳥取砂丘": "中国山地の砂が、川と海の風に運ばれてできました。「馬の背」と呼ばれる砂の丘は、高さが約47mあります。", "出雲大社": "旧暦の10月には全国の神さまが集まるので、出雲では「神無月」ではなく「神在月（かみありづき）」と呼びます。お参りは「二礼・四拍手・一礼」です。", "関門海峡": "下関では、ふぐを縁起よく「ふく（福）」と呼びます。海の下には、歩いて九州へ渡れるトンネル（約780m）があります。", "太宰府天満宮": "学問の神さま・菅原道真をまつります。本殿の前の梅は、道真をしたって京都から一晩で飛んできたという「飛梅（とびうめ）」です。", "吉野ヶ里遺跡": "弥生時代の、日本最大級の「環濠集落」（まわりを堀で囲んだむら）のあとです。", "大浦天主堂": "1865年にできた、今残っている日本でいちばん古い教会です。国宝に指定されています。", "熊本城": "1607年ごろ、加藤清正が築いたお城です。2016年の熊本地震で大きな被害を受け、天守は2021年に復旧しました。", "桜島": "もとは名前のとおり島でしたが、1914年の大噴火の溶岩で、大隅半島と陸続きになりました。桜島大根は世界一大きい大根です。", "首里城": "正面の「守礼門」は、二千円札の絵がらです。2000年に、琉球王国のグスクとして世界遺産になりました。", "青島": "まわりの「鬼の洗濯板」は、長い年月をかけて波に削られた岩です。島の亜熱帯の植物は、国の特別天然記念物です。", "別府温泉": "源泉の数も、お湯の湧き出る量も日本一です。「地獄めぐり」では、色や形のちがう7つの地獄を見てまわります。", "厳島神社": "海に立つ大鳥居は、高さ約16m。海の底に埋めずに、自分の重さで立っています。1996年に世界遺産になりました。", "道後温泉": "日本書紀にも登場する古い温泉です。夏目漱石の小説『坊っちゃん』にも出てきます。本館は国の重要文化財です。", "桂浜": "坂本龍馬の大きな像が、太平洋を見つめて立っています。民謡「よさこい節」で「月の名所は桂浜」と歌われます。", "鳴門の渦潮": "大きいものは直径20mにもなり、世界三大潮流のひとつです。春と秋の大潮のころが見ごろです。", "金刀比羅宮": "本宮までの石段は785段。いちばん奥の奥社までは1,368段あります。海の神さまとして、船乗りにあつく信仰されてきました。", "岡山後楽園": "岡山藩主・池田綱政が、1700年に完成させた庭園です。園内では、丹頂鶴も飼われています。", "姫路城": "1993年、奈良の法隆寺とともに、日本ではじめての世界遺産になりました。白い壁から「白鷺城（しらさぎじょう）」と呼ばれます。", "大阪城・道頓堀": "道頓堀は、江戸時代のはじめに安井道頓らが開いた堀（運河）です。大阪城は、豊臣秀吉が1583年に築きはじめました。", "高野山": "816年に、弘法大師・空海が開きました。奥之院までの約2kmの参道には、約20万基のお墓や供養塔が並びます。", "東大寺・奈良公園": "大仏さまの高さは約15m。奈良公園の鹿は国の天然記念物で、約1,300頭がくらしています。", "清水寺": "「清水の舞台」は、釘を使わずに木を組んで作られています。高さは約13m、4階建てのビルほどです。", "琵琶湖": "広さは滋賀県の約6分の1。約400万年前からある、世界でも指おりの古い湖です。", "伊勢神宮": "正式な名前は「神宮」です。20年に一度、社殿を新しく建て替える「式年遷宮」が、約1300年続いています。", "長良川の鵜飼": "1300年以上の歴史があります。鵜をあやつる鵜匠は、宮内庁の職員（宮内庁式部職鵜匠）です。", "名古屋城": "屋根の金のしゃちほこは、北がオス、南がメスの一対です。今の天守は、1959年に再建されました。", "三保の松原と富士山": "天女が羽衣を松にかけたという「羽衣伝説」の地です。2013年に、富士山の一部として世界文化遺産になりました。", "河口湖": "富士五湖のひとつで、風のない日は湖に富士山がうつる「逆さ富士」が見られます。山梨県は、ぶどうと桃の生産量が日本一です。", "横浜みなとみらい": "ランドマークタワーは高さ296m。1993年にできたときは、日本でいちばん高いビルでした。中華街は日本最大級です。"};
 const mame=s=>MAME[s[0]]?'<div class="mame"><small>💡 豆知識</small>'+esc(MAME[s[0]])+'</div>':"";
-const VER="1.11.1",VDAY="2026年12月18日"; // 公開のたびに publish.py が上げる。手で直さない
+const VER="1.12.0",VDAY="2026年12月18日"; // 公開のたびに publish.py が上げる。手で直さない
 const STN=47; // スタンプの絵がある数（先頭から）。残りは絵文字で出す
 const stI=x=>{const i=S0.indexOf(x);return i>=0&&i<STN?'<img class="sti" src="img/st-'+i+'.png" alt="">':x[4]};
 const LAND=[
@@ -612,7 +625,7 @@ function render(){
   $("hist").innerHTML=list.map(r=>'<tr><td>'+(r.ev||"")+" "+esc(r.date)+' <span class="tag">'+(r.src==="gps"?(r.auto?"自動 ":"GPS ")+fmtT(r.sec):"手入力")+'</span></td><td class="k">'+r.km.toFixed(2)+' km'+(mOf(r)>1?'<br><span class="tag">'+mOf(r)+'倍 → '+kmS(r.km*mOf(r))+' km</span>':'')+'</td><td style="width:1%"><button class="x" data-id="'+r.id+'">削除</button></td></tr>').join("")||'<tr><td class="note">まだ記録がありません。最初の1歩を！</td></tr>';
 }
 function result(b,a,km,ev){
-  const n=a-b,s=S[a%N],lapDone=Math.floor(a/N)>Math.floor(b/N);let E,T,H;
+  const n=a-b;sfx(n>0?"arrive":"pon");const s=S[a%N],lapDone=Math.floor(a/N)>Math.floor(b/N);let E,T,H;
   if(lapDone){E="🎉";T="日本一周 達成！";H="47都道府県をぐるっと走りきりました。<br>おめでとうございます！<br>"}
   else if(n>0){E=stI(s);T=s[0]+" に到着！";H=esc(s[1])+(n>1?"（今回 "+n+" か所を通過）":"")+"<br>"+esc(s[5])+mame(s)}
   else{E="🏃";T=kmS(km*mul)+" km 進みました";H=""}
@@ -631,7 +644,7 @@ function add(date,km,src,sec){const b=reached(trip()),ev=EV[Math.floor(Math.rand
   km=Math.round(km*100)/100;
   runs.push({id:Date.now(),date,km,src,sec:sec||0,ev:ev[0],m:mul});save();
   const a=reached(trip());if(a>b)sel=a%N;render();result(b,a,km,ev);popTo="trip"}
-$("cBtn").onclick=()=>{if(drinks.includes(today()))return;popTo=null;drinks.push(today());localStorage.setItem(CKEY,JSON.stringify(drinks));render();
+$("cBtn").onclick=()=>{if(drinks.includes(today()))return;sfx("pon");popTo=null;drinks.push(today());localStorage.setItem(CKEY,JSON.stringify(drinks));render();
   const sk=streak(),wk=sk%7===0;
   {const ph=$("popPh");ph.src="img/c100.jpg";ph.alt="";ph.classList.remove("hide");ph.classList.add("pk");$("popE").classList.add("hide")}$("popT").textContent="+"+(wk?150:50)+" ポイント ゲット！";
   $("popS").innerHTML="今日のコラーゲン100、記録しました。<br>"+(wk?"🎊 7日連続ボーナス +100ポイント！<br>":"")+'<img class="ic" src="img/ic-fire.png" alt="">'+sk+"日つづいています"+'<div class="ptl">合計 '+pts().toLocaleString()+' ポイント</div>';
@@ -791,6 +804,22 @@ function closeSet(){$("setPop").classList.add("hide");render();mapHere();if(!$("
 $("setOk").onclick=()=>{flush();if(+$("stSel").value!==startIdx)setStart(+$("stSel").value);closeSet()};
 $("setNo").onclick=()=>{flush();mul=mul0;localStorage.setItem(MKEY,mul);closeSet()};
 $("stSet").onclick=$("toSet").onclick=$("mulChg").onclick=openSet;$("toTop").onclick=$("homeBtn").onclick=()=>askStart();
+// 効果音（音のファイルは使わず、その場で作る）とふるえ
+const SNDK=()=>KEY+"-snd",VIBK=()=>KEY+"-vib";let actx=null;
+const sndOn=()=>localStorage.getItem(SNDK())!=="0",vibOn=()=>localStorage.getItem(VIBK())!=="0";
+function auUnlock(){try{if(!actx)actx=new(window.AudioContext||window.webkitAudioContext)();if(actx.state==="suspended")actx.resume()}catch(e){}}
+function tone(f,t0,d,v,type){const o=actx.createOscillator(),g=actx.createGain(),t=actx.currentTime+t0;o.type=type||"sine";o.frequency.setValueAtTime(f,t);
+  g.gain.setValueAtTime(0.0001,t);g.gain.exponentialRampToValueAtTime(v,t+0.02);g.gain.exponentialRampToValueAtTime(0.0001,t+d);o.connect(g).connect(actx.destination);o.start(t);o.stop(t+d+0.05)}
+const SFX={arrive:[[523,0,.25],[659,.13,.25],[784,.26,.25],[1047,.39,.6]],   // ドミソド
+  yori:[[1319,0,.18],[1568,.08,.18],[2093,.16,.35]],                            // キラキラ
+  ok:[[880,0,.15],[1175,.12,.35]],ng:[[392,0,.2,"triangle"],[330,.16,.3,"triangle"]],
+  tip:[[988,0,.18]],pon:[[660,0,.12],[990,.07,.2]],start:[[523,0,.15],[784,.12,.3]]};
+const VIB={arrive:[200,100,200,100,400],yori:[150,80,150],tip:[80],start:[100]};
+function sfx(k){if(sndOn()){auUnlock();if(actx&&actx.state==="running")(SFX[k]||[]).forEach(a=>tone(a[0],a[1],a[2],.25,a[3]))}
+  if(vibOn()&&VIB[k]&&navigator.vibrate)try{navigator.vibrate(VIB[k])}catch(e){}}
+document.addEventListener("pointerdown",auUnlock,{once:false,passive:true});
+function sndView(){document.querySelectorAll("#sndSel button").forEach(b=>b.classList.toggle("on",(b.dataset.s==="1")===sndOn()));
+  document.querySelectorAll("#vibSel button").forEach(b=>b.classList.toggle("on",(b.dataset.v==="1")===vibOn()))}
 // GPS（位置情報）の設定
 const GKEY=KEY+"-gps";let gpsOn=localStorage.getItem(GKEY)!=="0";
 const iOS=/iPhone|iPad/.test(navigator.userAgent);
@@ -826,7 +855,7 @@ $("undo").onclick=()=>{let u;try{u=JSON.parse(localStorage.getItem(UKEY))}catch(
   ask("消した記録を戻しますか？","前の記録 <b>"+u.runs.length+"回分</b> を戻します。そのあとに歩いた分も残ります。","元に戻す",()=>{
   const ids=new Set(runs.map(r=>r.id));runs=u.runs.filter(r=>!ids.has(r.id)).concat(runs);drinks=[...new Set(u.drinks.concat(drinks))];saveAll();
   localStorage.removeItem(UKEY);if(Number.isInteger(u.st))setStart(u.st);if(MULS.includes(u.mul)){mul=u.mul;localStorage.setItem(MKEY,mul)}openSet();render()})};
-$("stamps").addEventListener("click",e=>{const b=e.target.closest(".st");if(!b)return;sel=+b.dataset.i;render();showPlace(sel)});
+$("stamps").addEventListener("click",e=>{const b=e.target.closest(".st");if(!b)return;sel=+b.dataset.i;sfx("pon");render();showPlace(sel)});
 $("hist").addEventListener("click",e=>{const id=e.target.dataset&&e.target.dataset.id;if(!id)return;
   const r=runs.find(x=>String(x.id)===id);if(r&&confirm(r.date+" の "+r.km.toFixed(2)+" km を削除しますか？")){runs=runs.filter(x=>x!==r);save();render()}});
 $("mDate").value=today();
@@ -857,7 +886,7 @@ function showGps(){goalW();tripCard();drawMap();$("gpsNum").firstChild.nodeValue
 async function lock(){try{if("wakeLock"in navigator)wl=await navigator.wakeLock.request("screen")}catch(e){}}
 document.addEventListener("visibilitychange",()=>{if(wid===null)return;if(document.visibilityState==="visible"){lock();watch()}else flush()});
 addEventListener("pagehide",()=>{if(wid!==null)flush()});
-function begin(d0,start){localStorage.setItem(AKEY,"1");dist=d0;mvS=0;t0=start;last=null;veh=0;fast=0;fixAt=0;denied=false;showGps();
+function begin(d0,start){if(start>Date.now()-3000)sfx("start");localStorage.setItem(AKEY,"1");dist=d0;mvS=0;t0=start;last=null;veh=0;fast=0;fixAt=0;denied=false;showGps();
   $("startBtn").classList.add("hide");$("stopBtn").classList.remove("hide");$("gpsInfo").textContent="位置を探しています…";lock();
   timer=setInterval(()=>{if(denied)return;const s=(Date.now()-t0)/1000,km=dist/1000;
     if(Date.now()-fixAt>15000){$("gpsInfo").textContent="📡 位置を探しています…空の見える場所だと早く見つかります（"+fmtT(s)+"）";return}
@@ -891,9 +920,12 @@ document.querySelectorAll(".ver").forEach(e=>e.textContent="バージョン "+VE
 // コラーゲンの豆知識カードのボタン
 $("cTipX").onclick=()=>$("cTip").classList.add("hide");
 $("cTipB").onclick=ev=>{const b=ev.target.closest("button"),e=$("cTip");if(!b)return;const ok=b.dataset.a===e.dataset.a;
-  $("cTipB").classList.add("hide");$("cTipT").innerHTML='<b class="'+(ok?"ok":"ng")+'">'+(ok?"⭕ 正解！":"ざんねん！")+'</b> 答えは「'+(e.dataset.a==="o"?"○":"×")+'」。'+esc($("cTipT").dataset.t);
+  sfx(ok?"ok":"ng");$("cTipB").classList.add("hide");$("cTipT").innerHTML='<b class="'+(ok?"ok":"ng")+'">'+(ok?"⭕ 正解！":"ざんねん！")+'</b> 答えは「'+(e.dataset.a==="o"?"○":"×")+'」。'+esc($("cTipT").dataset.t);
   clearTimeout(tipT);tipT=setTimeout(()=>e.classList.add("hide"),25000)};
-gpsView();render();sizeMap();showGps();
+$("sndSel").onclick=e=>{const b=e.target.closest("button");if(!b)return;localStorage.setItem(SNDK(),b.dataset.s);sndView();if(b.dataset.s==="1")sfx("pon")};
+$("vibSel").onclick=e=>{const b=e.target.closest("button");if(!b)return;localStorage.setItem(VIBK(),b.dataset.v);sndView();if(b.dataset.v==="1"&&navigator.vibrate)navigator.vibrate(100)};
+$("sndTest").onclick=()=>sfx("arrive");
+sndView();gpsView();render();sizeMap();showGps();
 if(wid!==null)tab("walk");else askStart();
 </script>
 </body>
